@@ -3,20 +3,18 @@
 
 {% block title %}{% trans "招待の承諾" %} — {{ channel.name }}{% endblock %}
 
-{% block glass_preload %}{% include "_liquid_glass_preload.html" with hero="img/hero/lounge-fluid" %}{% endblock %}
+{% block hero_preload %}{% include "_hero_preload.html" with hero="img/hero/lounge-fluid" %}{% endblock %}
 
 {% block extra_head %}
-<link href="{% static 'css/lounge.css' %}?v=9" rel="stylesheet" />
+<link href="{% static 'css/lounge.css' %}?v=10" rel="stylesheet" />
 {% endblock %}
 
 {% block content %}
-<!-- Liquid Glass root: 背景と glass パネルはすべて直接の子 -->
-<section class="lounge-invite liquid-glass-root" id="invite-glass-root">
+<section class="lounge-invite jh-under-nav" id="invite-glass-root">
     {% include "_hero_image.html" with hero="img/hero/lounge-fluid" class="lounge-hero-bg" %}
     <div class="lounge-hero-tint"></div>
 
-    <div class="liquid-glass-panel lounge-invite-panel"
-         data-config='{"cornerRadius":40, "blurAmount":0.4, "brightness":-0.2}'>
+    <div class="liquid-glass-panel lounge-invite-panel">
         <span class="label">
             <span class="lounge-invite-icon"><span class="material-symbols-outlined" aria-hidden="true">mail</span></span>
             <h1 class="lounge-invite-title">{% trans "招待が届いています" %}</h1>

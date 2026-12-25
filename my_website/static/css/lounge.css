@@ -2,9 +2,8 @@
 
 /* =========================================
    Lounge — Liquid Glass design
-   - ヒーロー / 招待カードは LiquidGlass (WebGL) の root
-   - スクロールする面 (カード・チャット) は半透明 + ハイライトの軽量な CSS ガラス。
-     背後に静的なアンビエント光 (.lounge-ambient) を置き、奥行きを出す
+   - ヒーロー / 招待のガラス板とボタンは WebGL のガラス (static/js/liquid-glass.js)
+   - スクロールする面 (カード・チャット) は共通の半透明のパネル (--jh-panel)
    ========================================= */
 
 /* --tint などの明るい色を文字に使うときは --jh-accent-shade で暗くする (ライトのスキームで読めるように) */
@@ -21,15 +20,8 @@
     --lounge-blur: saturate(180%) blur(28px);
 }
 
-/* ── Ambient light field ─────────────────
-   静的なグラデーション 1 枚で描く。filter: blur() やアニメーションを使うと、
-   その上の全ガラス面が毎フレーム再合成され、LiquidGlass の初期化まで遅くなるため。 */
-.lounge-ambient { display: none; } /* 背景は装飾しない */
-
 /* ── Glass surfaces (CSS) ────────────────── */
-/* 背景が滑らかなグラデーションのため backdrop-filter は使わず、半透明の面 +
-   影で「すりガラス」を表現する。枠線・縁のハイライトは付けない (ぼかしの毎フレーム再計算も避ける) */
-.lounge-glass { background: var(--jh-card-bg); }
+.lounge-glass { background: var(--jh-panel); box-shadow: var(--jh-panel-rim); }
 
 .lounge-page {
     max-width: 1200px;
@@ -43,7 +35,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: var(--jh-accent);
+    color: var(--jh-accent-text);
     font-size: 15px;
     font-weight: 500;
     text-decoration: none;
@@ -52,38 +44,11 @@
 .lounge-back .material-symbols-outlined { font-size: 18px; }
 
 /* ── Pill buttons ───────────────────────── */
-.lounge-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 11px 20px;
-    border-radius: 980px;
-    border: 1px solid transparent;
-    font-size: 15px;
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-}
-.lounge-btn:active { transform: scale(0.97); }
+/* 見た目は style.css のボタン (.jh-btn と共通のガラス) */
+.lounge-btn { gap: 6px; padding: 11px 20px; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .lounge-btn .material-symbols-outlined { font-size: 19px; }
-.lounge-btn--primary { background: var(--jh-button); color: #fff; }
-.lounge-btn--primary:hover { background: var(--jh-button-hover); color: #fff; }
-.lounge-btn--glass {
-    background: rgba(var(--jh-fg-rgb), 0.08);
-    border-color: var(--lounge-glass-border);
-    color: var(--jh-text);
-    box-shadow: var(--lounge-glass-highlight);
-}
-.lounge-btn--glass:hover { background: rgba(var(--jh-fg-rgb), 0.14); color: var(--jh-text); }
-.lounge-btn--tint {
-    background: color-mix(in srgb, var(--tint) 18%, transparent);
-    border-color: color-mix(in srgb, var(--tint) 40%, transparent);
-    color: color-mix(in srgb, var(--tint), #000 var(--jh-accent-shade));
-}
-.lounge-btn--tint:hover { background: color-mix(in srgb, var(--tint) 28%, transparent); color: color-mix(in srgb, var(--tint), #000 var(--jh-accent-shade)); }
+.lounge-btn--tint { --gc-tint: var(--tint); --gc-tint-amount: 26%; }
+.lounge-btn--tint:hover { --gc-tint: var(--tint); --gc-tint-amount: 38%; }
 .lounge-btn--block { width: 100%; }
 
 /* =========================================
@@ -93,7 +58,7 @@
     position: relative;
     overflow: hidden;
     min-height: 460px;
-    padding: 96px 20px 72px;
+    padding: 124px 20px 72px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -118,26 +83,12 @@
     background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.25) 50%, rgba(0, 0, 0, 0.75) 100%);
 }
 
-/* Liquid Glass 要素 (root の直接の子) */
-.liquid-glass-panel,
-.lounge-hero .liquid-glass-btn {
-    position: relative;
-    z-index: 2;
-    color: #fff;
-    text-decoration: none;
-}
-.liquid-glass-panel .label,
-.liquid-glass-btn .label {
-    position: relative;
-    z-index: 2;
-    pointer-events: none;
-    filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.6));
-}
+/* ヒーローのガラス板 */
 .lounge-hero-panel {
     padding: 36px 48px 32px;
     max-width: 640px;
 }
-.lounge-hero-panel .label { flex-direction: column; display: flex; align-items: center; gap: 10px; }
+.lounge-hero-panel .label { color: #fff; flex-direction: column; display: flex; align-items: center; gap: 10px; }
 .lounge-hero-eyebrow {
     font-size: 19px;
     font-weight: 600;
@@ -155,14 +106,7 @@
     color: rgba(255, 255, 255, 0.85);
     margin: 0;
 }
-.lounge-hero .liquid-glass-btn {
-    display: inline-flex;
-    align-items: center;
-    padding: 14px 28px;
-    margin: 24px 6px 0;
-    font-size: 16px;
-    font-weight: 600;
-}
+.lounge-hero .liquid-glass-btn { margin: 24px 6px 0; font-weight: 600; }
 .lounge-hero-stats {
     position: relative;
     z-index: 2;
@@ -174,18 +118,6 @@
     pointer-events: none;
 }
 .lounge-hero-stats strong { display: block; font-size: 24px; color: #fff; font-weight: 700; letter-spacing: -0.02em; }
-
-/* WebGL が使えない場合の CSS フォールバック */
-.liquid-glass-fallback > .liquid-glass-panel,
-.liquid-glass-fallback > .liquid-glass-btn {
-    background: rgba(255, 255, 255, 0.12);
-    backdrop-filter: var(--lounge-blur);
-    -webkit-backdrop-filter: var(--lounge-blur);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: var(--lounge-glass-highlight);
-}
-.liquid-glass-fallback > .liquid-glass-panel { border-radius: 40px; }
-.liquid-glass-fallback > .liquid-glass-btn { border-radius: 28px; }
 
 /* =========================================
    Channel list
@@ -233,7 +165,7 @@
 .lounge-card--private { --tint: var(--lounge-private); }
 .lounge-card:hover {
     transform: translateY(-4px);
-    background-color: var(--jh-card-hover);
+    background: var(--jh-panel-hover);
 }
 .lounge-card-head { display: flex; align-items: center; gap: 14px; }
 .lounge-card-icon {
@@ -306,12 +238,12 @@
     padding: 14px 16px;
     border-radius: 14px;
     border: 1px solid var(--lounge-glass-border);
-    background: rgba(0, 0, 0, 0.25);
+    background: var(--jh-field);
     color: var(--jh-text);
     font-size: 16px;
     transition: border-color 0.2s ease, background 0.2s ease;
 }
-.lounge-input:focus { outline: none; border-color: var(--jh-accent); background: rgba(0, 0, 0, 0.35); }
+.lounge-input:focus { outline: none; border-color: var(--jh-accent); }
 .lounge-input::placeholder { color: rgba(134, 134, 139, 0.8); }
 .lounge-field { margin-bottom: 24px; }
 
@@ -345,7 +277,7 @@
 .lounge-invite {
     position: relative;
     overflow: hidden;
-    min-height: calc(100vh - 48px);
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -354,7 +286,7 @@
     text-align: center;
 }
 .lounge-invite-panel { padding: 44px 40px 36px; max-width: 460px; width: 100%; }
-.lounge-invite-panel .label { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.lounge-invite-panel .label { color: #fff; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .lounge-invite-icon {
     width: 72px;
     height: 72px;
@@ -406,7 +338,6 @@
     gap: 14px;
     padding: 16px 20px;
     border-bottom: 1px solid var(--lounge-glass-border);
-    background: rgba(var(--jh-fg-rgb), 0.03);
 }
 .lounge-chat-header .lounge-card-icon { width: 44px; height: 44px; border-radius: 14px; }
 .lounge-chat-header .lounge-card-icon .material-symbols-outlined { font-size: 22px; }
@@ -443,7 +374,7 @@
     text-overflow: ellipsis;
 }
 .lounge-chat-header form { margin: 0; }
-.lounge-btn--sm { padding: 8px 14px; font-size: 13px; }
+.lounge-btn--sm { min-height: 36px; padding: 8px 14px; font-size: 13px; }
 .lounge-btn--sm .material-symbols-outlined { font-size: 16px; }
 
 /* Messages */
@@ -602,7 +533,7 @@
     --tint: var(--lounge-private);
     align-self: start;
     position: sticky;
-    top: 72px;
+    top: calc(var(--jh-nav-h) + 4px);
     padding: 22px;
     border-radius: 28px;
     max-height: calc(100vh - 150px);

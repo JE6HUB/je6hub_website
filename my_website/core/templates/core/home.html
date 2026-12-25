@@ -6,10 +6,10 @@
 {% block seo %}{% trans "テンプレートを選んで書くだけ。登録メンバーなら誰でも、洗練されたブログをすぐに公開できます。" as hero_description %}{% include "_seo.html" with seo_title="JE6HUB.com — Draw your story." seo_description=hero_description %}{% endblock %}
 {% block structured_data %}{% load seo %}{% website_ld %}{% endblock %}
 
-{% block glass_preload %}{% include "_liquid_glass_preload.html" with hero="img/hero/home-head" %}{% endblock %}
+{% block hero_preload %}{% include "_hero_preload.html" with hero="img/hero/home-head" %}{% endblock %}
 
 {% block extra_head %}
-<link href="{% static 'css/blog.css' %}?v=35" rel="stylesheet" />
+<link href="{% static 'css/blog.css' %}?v=37" rel="stylesheet" />
 {% endblock %}
 
 {% block extra_js %}
@@ -20,13 +20,13 @@
 {% block main_content %}
 <main id="content" role="main">
 
-    <!-- Hero — LiquidGlass root (背景と glass ボタンはすべて root の直接の子) -->
-    <section id="hero-glass-root" class="jh-section liquid-glass-root landing-hero">
+    <!-- Hero (ボタンは背後の写真を屈折させるガラス) -->
+    <section id="hero-glass-root" class="jh-section landing-hero">
         {% include "_hero_image.html" with hero="img/hero/home-head" class="landing-hero-bg" %}
         <div class="landing-hero-scrim"></div>
 
         <div class="landing-hero-text">
-            <span class="jh-eyebrow" style="color: var(--jh-accent);">JE6HUB</span>
+            <span class="jh-eyebrow" style="color: var(--jh-accent-text);">JE6HUB</span>
             <h1 class="jh-hero-title">{% trans "Draw your story." %}</h1>
             <p class="jh-hero-subtitle mx-auto" style="max-width: 640px;">
                 {% trans "テンプレートを選んで書くだけ。登録メンバーなら誰でも、洗練されたブログをすぐに公開できます。" %}
@@ -34,21 +34,18 @@
         </div>
 
         <a href="{% if user.is_authenticated %}{% url 'blog:create' %}{% else %}{% url 'login' %}?next={% url 'blog:create' %}{% endif %}"
-           id="glass-btn-1" class="liquid-glass-btn landing-hero-btn"
-           data-config='{"button":true, "cornerRadius":28, "blurAmount":0.25, "brightness":-0.15}'>
+           id="glass-btn-1" class="liquid-glass-btn landing-hero-btn">
             <span class="label">
                 {% trans "ブログを書く" %}
             </span>
         </a>
-        <a href="{% url 'blog:list' %}" id="glass-btn-2" class="liquid-glass-btn landing-hero-btn"
-           data-config='{"button":true, "cornerRadius":28, "blurAmount":0.25, "brightness":-0.15}'>
+        <a href="{% url 'blog:list' %}" id="glass-btn-2" class="liquid-glass-btn landing-hero-btn">
             <span class="label">
                 {% trans "記事を読む" %}
             </span>
         </a>
         <a href="#jh-guide-picker" id="glass-btn-guide" class="liquid-glass-btn landing-hero-btn landing-hero-btn--guide" data-guide-open
-           role="button" aria-haspopup="dialog" aria-controls="jh-guide-picker"
-           data-config='{"button":true, "cornerRadius":28, "blurAmount":0.25, "brightness":-0.15}'>
+           role="button" aria-haspopup="dialog" aria-controls="jh-guide-picker">
             <span class="label">
                 <span class="material-symbols-outlined" aria-hidden="true">school</span>{% trans "使い方ガイド" %}
             </span>
@@ -123,7 +120,7 @@
                 </div>
             </article>
             <article class="landing-feature">
-                <span class="material-symbols-outlined landing-feature-icon" aria-hidden="true" style="color:var(--jh-accent);">format_align_center</span>
+                <span class="material-symbols-outlined landing-feature-icon" aria-hidden="true" style="color: var(--jh-accent-text);">format_align_center</span>
                 <h3>{% trans "配置も書式も自由自在" %}</h3>
                 <p>{% trans "見出し、左・中央・右・両端揃え、リスト、引用、コード、区切り線。見たままの画面で、思いどおりに整えられます。" %}</p>
             </article>

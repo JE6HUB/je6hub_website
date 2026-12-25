@@ -4,12 +4,10 @@
 {% block title %}{{ channel.name }} — Community Lounge{% endblock %}
 
 {% block extra_head %}
-<link href="{% static 'css/lounge.css' %}?v=9" rel="stylesheet" />
+<link href="{% static 'css/lounge.css' %}?v=10" rel="stylesheet" />
 {% endblock %}
 
 {% block content %}
-<div class="lounge-ambient" aria-hidden="true"></div>
-
 <div class="lounge-page" style="padding-top: 24px;">
     <div class="lounge-chat-layout{% if is_owner and channel.channel_type == 'private' %} lounge-chat-layout--with-panel{% endif %}">
 

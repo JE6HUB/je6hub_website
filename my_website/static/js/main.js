@@ -378,36 +378,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 });
 
-// Scroll-collapsing Nav → Condensed Glass Nav
-document.addEventListener('DOMContentLoaded', () => {
-    const fullNav = document.getElementById('jh-globalnav');
-    const glassNav = document.getElementById('jh-glass-navbar');
-    if (!fullNav || !glassNav) return;
-
-    const SCROLL_THRESHOLD = 80;
-    let lastState = null;
-    let ticking = false;
-
-    const syncNav = () => {
-        const isScrolled = window.scrollY > SCROLL_THRESHOLD;
-        if (isScrolled !== lastState) {
-            fullNav.classList.toggle('jh-globalnav-hidden', isScrolled);
-            glassNav.classList.toggle('jh-glass-navbar-visible', isScrolled);
-            lastState = isScrolled;
-        }
-        ticking = false;
-    };
-
-    window.addEventListener('scroll', () => {
-        if (!ticking) {
-            window.requestAnimationFrame(syncNav);
-            ticking = true;
-        }
-    }, { passive: true });
-
-    syncNav();
-});
-
 // Mobile Menu (734px 以下で表示される全画面メニュー)
 document.addEventListener('DOMContentLoaded', () => {
     const button = document.getElementById('jh-menu-btn');
