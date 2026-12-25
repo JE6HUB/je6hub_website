@@ -16,7 +16,7 @@
     const GAP = 14;     // 対象と吹き出しの間隔
     const PAD = 8;      // スポットライトの余白
     const EDGE = 12;    // 画面端の余白
-    const NAV_H = 48;   // 固定ヘッダーの高さ
+    const NAV_H = 72;   // 固定ヘッダーの高さ
 
     const store = {
         get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },

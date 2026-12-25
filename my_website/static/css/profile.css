@@ -12,7 +12,7 @@ strong[data-profile][role="button"] {
     transition: color 0.2s ease;
 }
 span[data-profile][role="button"]:hover,
-strong[data-profile][role="button"]:hover { color: var(--jh-accent); }
+strong[data-profile][role="button"]:hover { color: var(--jh-accent-text); }
 [data-profile]:focus-visible { outline: 2px solid var(--jh-accent); outline-offset: 2px; }
 /* カード全体を覆うリンク (.blog-card-link) より手前に出して、名前とアイコンをクリックできるようにする */
 .blog-card [data-profile],
@@ -63,10 +63,10 @@ strong[data-profile][role="button"]:hover { color: var(--jh-accent); }
     overflow-y: auto;
     overscroll-behavior: contain;
     border-radius: 28px;
-    background: rgba(var(--jh-glass-rgb), 0.92);
-    backdrop-filter: saturate(180%) blur(30px);
-    -webkit-backdrop-filter: saturate(180%) blur(30px);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(var(--jh-fg-rgb), 0.08);
+    background: var(--jh-float);
+    -webkit-backdrop-filter: var(--jh-frost);
+    backdrop-filter: var(--jh-frost);
+    box-shadow: var(--jh-float-rim);
 }
 .pf-modal-close {
     position: absolute;
@@ -150,7 +150,7 @@ strong[data-profile][role="button"]:hover { color: var(--jh-accent); }
 }
 .pf-meta li { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
 .pf-meta .material-symbols-outlined { font-size: 18px; }
-.pf-meta a { color: var(--jh-accent); text-decoration: none; overflow-wrap: anywhere; }
+.pf-meta a { color: var(--jh-accent-text); text-decoration: none; overflow-wrap: anywhere; }
 .pf-meta a:hover { text-decoration: underline; }
 .pf-meta--center { justify-content: center; }
 
@@ -209,7 +209,7 @@ strong[data-profile][role="button"]:hover { color: var(--jh-accent); }
 .pf-track-link::after { content: " ↗"; }
 .pf-track-link:hover { color: #fff; text-decoration: underline; }
 
-.pf-track--lg { gap: 28px; padding: 32px; border-radius: 28px; background: var(--jh-card-bg); }
+.pf-track--lg { gap: 28px; padding: 32px; border-radius: 28px; background: var(--jh-panel); box-shadow: var(--jh-panel-rim); }
 .pf-track--lg .pf-track-art { width: 140px; height: 140px; border-radius: 16px; }
 .pf-track--lg .pf-track-title { font-size: 28px; white-space: normal; }
 .pf-track--lg .pf-track-artist { font-size: 19px; color: rgba(255, 255, 255, 0.75); white-space: normal; }
@@ -266,7 +266,7 @@ strong[data-profile][role="button"]:hover { color: var(--jh-accent); }
 .pf-hero-actions { margin-top: 12px; }
 
 .pf-stats--lg { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
-.pf-stats--lg > div { padding: 24px 16px; border-radius: 24px; background: var(--jh-card-bg); }
+.pf-stats--lg > div { padding: 24px 16px; border-radius: 24px; background: var(--jh-panel); box-shadow: var(--jh-panel-rim); }
 .pf-stats--lg dt { font-size: 15px; }
 .pf-stats--lg dd { font-size: clamp(32px, 5vw, 44px); }
 
@@ -281,7 +281,8 @@ strong[data-profile][role="button"]:hover { color: var(--jh-accent); }
     gap: 8px;
     padding: 40px 24px;
     border-radius: 28px;
-    background: var(--jh-card-bg);
+    background: var(--jh-panel);
+    box-shadow: var(--jh-panel-rim);
     color: var(--jh-text-muted);
     text-align: center;
 }
@@ -302,7 +303,8 @@ strong[data-profile][role="button"]:hover { color: var(--jh-accent); }
     aspect-ratio: 4 / 3;
     border-radius: 20px;
     overflow: hidden;
-    background: var(--jh-card-bg);
+    background: var(--jh-panel);
+    box-shadow: var(--jh-panel-rim);
     color: #fff;
     text-decoration: none;
 }
@@ -366,10 +368,10 @@ strong[data-profile][role="button"]:hover { color: var(--jh-accent); }
     position: relative;
     overflow: hidden;
     border-radius: 28px;
-    background: rgba(var(--jh-glass-rgb), 0.92);
-    backdrop-filter: saturate(180%) blur(30px);
-    -webkit-backdrop-filter: saturate(180%) blur(30px);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(var(--jh-fg-rgb), 0.08);
+    background: var(--jh-float);
+    -webkit-backdrop-filter: var(--jh-frost);
+    backdrop-filter: var(--jh-frost);
+    box-shadow: var(--jh-float-rim);
     transition: width 0.5s cubic-bezier(0.32, 0.72, 0, 1), height 0.5s cubic-bezier(0.32, 0.72, 0, 1);
 }
 

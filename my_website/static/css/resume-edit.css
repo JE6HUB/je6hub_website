@@ -25,7 +25,7 @@
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     cursor: pointer;
 }
-.resume-editor-start:hover { color: var(--jh-accent); }
+.resume-editor-start:hover { color: var(--jh-accent-text); }
 .resume-editor-start .material-symbols-outlined { font-size: 20px; }
 
 .resume-editor-bar {
@@ -34,11 +34,11 @@
     gap: 16px;
     padding: 10px 10px 10px 20px;
     border-radius: 28px;
-    border: 1px solid var(--jh-glass-border);
-    background: var(--jh-glass);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    border: none;
+    background: var(--jh-float);
+    -webkit-backdrop-filter: var(--jh-frost);
+    backdrop-filter: var(--jh-frost);
+    box-shadow: var(--jh-float-rim);
 }
 .resume-editing .resume-editor-start { display: none; }
 .resume-editing .resume-editor-bar { display: flex; }
@@ -49,7 +49,7 @@
     padding: 1px 8px;
     border-radius: 980px;
     background: rgba(var(--jh-accent-rgb), 0.16);
-    color: var(--jh-accent);
+    color: var(--jh-accent-text);
     font-weight: 600;
 }
 .resume-editor-status.is-error { color: var(--jh-text); font-weight: 600; }
@@ -100,9 +100,11 @@
     gap: 2px;
     padding: 3px;
     border-radius: 980px;
-    background: var(--jh-surface);
+    background: var(--jh-float);
+    -webkit-backdrop-filter: var(--jh-frost);
+    backdrop-filter: var(--jh-frost);
+    box-shadow: var(--jh-float-rim);
     border: 1px solid var(--jh-line);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
 }
 .resume-row > .resume-edit-tools { top: 8px; right: -20px; }
 .resume-edit-tools button {
@@ -119,7 +121,7 @@
     cursor: pointer;
 }
 .resume-edit-tools button:hover { background: rgba(var(--jh-fg-rgb), 0.1); color: var(--jh-text); }
-.resume-edit-tools button[data-tool="remove"]:hover { color: var(--jh-accent); }
+.resume-edit-tools button[data-tool="remove"]:hover { color: var(--jh-accent-text); }
 .resume-edit-tools .material-symbols-outlined { font-size: 18px; }
 
 .resume-edit-add {
@@ -133,7 +135,7 @@
     border: 1px dashed rgba(var(--jh-accent-rgb), 0.55);
     border-radius: 20px;
     background: transparent;
-    color: var(--jh-accent);
+    color: var(--jh-accent-text);
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
@@ -150,7 +152,8 @@
     margin-top: 10px;
     padding: 12px 14px;
     border-radius: 16px;
-    background: var(--jh-card-bg);
+    background: var(--jh-panel);
+    box-shadow: var(--jh-panel-rim);
     color: var(--jh-text-muted);
     font-size: 14px;
 }

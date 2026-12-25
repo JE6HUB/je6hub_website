@@ -18,15 +18,19 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/6.4.0/mdb.min.css" rel="stylesheet" />
 
-    <link href="{% static 'css/style.css' %}?v=30" rel="stylesheet" />
-    <link href="{% static 'css/profile.css' %}?v=6" rel="stylesheet" />
-    <link href="{% static 'css/guide-tour.css' %}?v=1" rel="stylesheet" />
+    <link rel="modulepreload" href="{% static 'vendor/glass-controls/glass-controls.min.js' %}">
+    <link href="{% static 'vendor/glass-controls/glass-controls.css' %}" rel="stylesheet" />
+    <link href="{% static 'css/style.css' %}?v=32" rel="stylesheet" />
+    <link href="{% static 'css/profile.css' %}?v=7" rel="stylesheet" />
+    <link href="{% static 'css/guide-tour.css' %}?v=2" rel="stylesheet" />
 
     {% block extra_head %}{% endblock %}
-    {# ガラス (LiquidGlass) を使うページは templates/_liquid_glass_preload.html を入れる #}
-    {% block glass_preload %}{% endblock %}
+    {# 大きな写真のあるページは templates/_hero_preload.html を入れる #}
+    {% block hero_preload %}{% endblock %}
 </head>
 <body>
+    <!-- 背後の光。ガラスが屈折させる色 -->
+    <div class="jh-ambient" aria-hidden="true"></div>
     <!-- 管理者バッジの図形 (admin_badge タグが参照する)。display:none だと Firefox でグラデーションが消えるため、大きさ 0 で置く -->
     <svg class="jh-svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
         <defs>
@@ -44,109 +48,88 @@
 
     <a class="visually-hidden-focusable" href="#content">Skip to content</a>
 
-    <!-- Condensed Glass Nav — shown while scrolling down. Uses native CSS
-         backdrop-filter (not the LiquidGlass WebGL library): this nav floats
-         over the real, live page content as it scrolls, and only backdrop-filter
-         can blur what's actually behind it in real time. LiquidGlass instead
-         works by sampling a fixed sibling element inside the same root, which
-         would either require freezing the background (visually disconnected
-         from the real page — tried this, looked wrong) or re-capturing the
-         whole document on every scroll frame (too expensive, and capturing
-         <body> as root hung indefinitely — a real bug in the library). -->
-    <nav class="jh-glass-navbar" id="jh-glass-navbar" aria-label="{% trans 'Global (condensed)' %}">
-        <a class="jh-glass-navbar-link jh-logo-link" href="/">
-            {% include "_logo.html" with logo_id="condensed" %}
+    <!-- ヘッダー: ページの上に浮く 1 枚のガラス。リンクの列は選択中のレンズが滑るセグメント -->
+    {% with app=request.resolver_match.app_name page=request.resolver_match.url_name %}
+    <nav class="jh-globalnav" id="jh-globalnav" aria-label="Global" data-glass="surface">
+        <a class="jh-globalnav-link jh-logo-link" href="/" aria-label="JE6HUB">
+            {% include "_logo.html" with logo_id="global" %}
         </a>
-        <a class="jh-glass-navbar-link" href="/">{% trans "Home" %}</a>
-        <a class="jh-glass-navbar-link" href="{% url 'photraveler:map' %}">{% trans "WanderLens" %}</a>
-        <a class="jh-glass-navbar-link" href="{% if user.is_authenticated %}{% url 'community:list' %}{% else %}{% url 'login' %}?next={% url 'community:list' %}{% endif %}">{% trans "Lounge" %}</a>
-        <a class="jh-glass-navbar-link" href="{% url 'blog:list' %}">{% trans "Blogs" %}</a>
-        <a class="jh-glass-navbar-link" href="{% url 'core:resume' %}">{% trans "Resume" %}</a>
-        <a class="jh-glass-navbar-link" href="{% url 'core:contact' %}">{% trans "Contact" %}</a>
-    </nav>
+        <ul class="jh-globalnav-list" data-glass="segmented">
+            <li><a class="jh-globalnav-tab" href="/"{% if page == 'home' %} aria-current="page"{% endif %}>{% trans "Home" %}</a></li>
+            <li><a class="jh-globalnav-tab" href="{% url 'photraveler:map' %}"{% if app == 'photraveler' %} aria-current="page"{% endif %}>{% trans "WanderLens" %}</a></li>
+            <li><a class="jh-globalnav-tab" href="{% if user.is_authenticated %}{% url 'community:list' %}{% else %}{% url 'login' %}?next={% url 'community:list' %}{% endif %}"{% if app == 'community' %} aria-current="page"{% endif %}>{% trans "Lounge" %}</a></li>
+            <li><a class="jh-globalnav-tab" href="{% url 'blog:list' %}"{% if app == 'blog' %} aria-current="page"{% endif %}>{% trans "Blogs" %}</a></li>
+            <li><a class="jh-globalnav-tab" href="{% url 'core:resume' %}"{% if app == 'core' and page == 'resume' %} aria-current="page"{% endif %}>{% trans "Resume" %}</a></li>
+            <li><a class="jh-globalnav-tab" href="{% url 'core:contact' %}"{% if app == 'core' and page == 'contact' %} aria-current="page"{% endif %}>{% trans "Contact" %}</a></li>
+        </ul>
 
-    <!-- Global Nav -->
-    <nav class="jh-globalnav" id="jh-globalnav" aria-label="Global">
-        <ul class="jh-globalnav-list">
-            <li class="jh-globalnav-item">
-                <a class="jh-globalnav-link jh-logo-link" href="/">
-                    {% include "_logo.html" with logo_id="global" %}
-                </a>
-            </li>
-            <li class="jh-globalnav-item"><a class="jh-globalnav-link" href="/">{% trans "Home" %}</a></li>
-            <li class="jh-globalnav-item"><a class="jh-globalnav-link" href="{% url 'photraveler:map' %}">{% trans "WanderLens" %}</a></li>
-            <li class="jh-globalnav-item"><a class="jh-globalnav-link" href="{% if user.is_authenticated %}{% url 'community:list' %}{% else %}{% url 'login' %}?next={% url 'community:list' %}{% endif %}">{% trans "Lounge" %}</a></li>
-            <li class="jh-globalnav-item"><a class="jh-globalnav-link" href="{% url 'blog:list' %}">{% trans "Blogs" %}</a></li>
-            <li class="jh-globalnav-item"><a class="jh-globalnav-link" href="{% url 'core:resume' %}">{% trans "Resume" %}</a></li>
-            <li class="jh-globalnav-item"><a class="jh-globalnav-link" href="{% url 'core:contact' %}">{% trans "Contact" %}</a></li>
-            
-            <!-- Auth & Language -->
-            <li class="jh-globalnav-item ms-auto d-flex align-items-center gap-2">
-                <form action="{% url 'set_language' %}" method="post" class="m-0">
-                    {% csrf_token %}
-                    <input name="next" type="hidden" value="{{ redirect_to }}">
-                    <select name="language" class="form-select form-select-sm"
-                            onchange="this.form.submit()"
-                            style="background: transparent; color: var(--jh-text); border: none; font-size: 12px; cursor: pointer; width: auto;">
-                        {% get_current_language as LANGUAGE_CODE %}
-                        {% get_available_languages as LANGUAGES %}
-                        {% for lang in LANGUAGES %}
-                            <option value="{{ lang.0 }}" style="color: #000;" {% if lang.0 == LANGUAGE_CODE %}selected{% endif %}>{{ lang.1 }}</option>
-                        {% endfor %}
-                    </select>
-                </form>
+        <!-- Auth & Language -->
+        <div class="jh-globalnav-item ms-auto d-flex align-items-center gap-1">
+            <form action="{% url 'set_language' %}" method="post" class="m-0 jh-globalnav-lang">
+                {% csrf_token %}
+                <input name="next" type="hidden" value="{{ redirect_to }}">
+                <select name="language" class="form-select form-select-sm"
+                        onchange="this.form.submit()"
+                        style="background: transparent; color: var(--jh-text); border: none; font-size: 12px; cursor: pointer; width: auto;">
+                    {% get_current_language as LANGUAGE_CODE %}
+                    {% get_available_languages as LANGUAGES %}
+                    {% for lang in LANGUAGES %}
+                        <option value="{{ lang.0 }}" style="color: #000;" {% if lang.0 == LANGUAGE_CODE %}selected{% endif %}>{{ lang.1 }}</option>
+                    {% endfor %}
+                </select>
+            </form>
 
-                {% if user.is_authenticated %}
-                    {% include "accounts/_notification_button.html" with btn_class="jh-nav-action" %}
-                    <a href="{{ user.get_absolute_url }}" class="jh-globalnav-link jh-nav-action" data-nav-account data-profile="{{ user.username }}" aria-haspopup="dialog" aria-label="{{ user.public_name }}" title="{{ user.public_name }}">
-                        {% if user.avatar %}<img class="jh-nav-avatar" src="{{ user.avatar.url }}" alt="">{% else %}<i class="fas fa-user"></i>{% endif %}{% admin_badge user %}
-                    </a>
-                    {% if user.is_superuser %}
-                        {% with open_reports=dashboard_open_reports %}
-                        <a href="{% url 'dashboard:index' %}" class="jh-globalnav-link jh-nav-action jh-dashboard-link" aria-label="{% trans '管理者ダッシュボード' %}{% if open_reports %} ({% blocktrans count counter=open_reports %}未対応の通報 {{ counter }} 件{% plural %}未対応の通報 {{ counter }} 件{% endblocktrans %}){% endif %}" title="{% trans '管理者ダッシュボード' %}">
-                            <i class="fas fa-gauge-high"></i>{% if open_reports %}<span class="jh-dashboard-badge" aria-hidden="true">{{ open_reports }}</span>{% endif %}
-                        </a>
-                        {% endwith %}
-                    {% endif %}
-                    {% if user.is_staff %}
-                        <a href="{% url 'admin:index' %}" class="jh-globalnav-link jh-nav-action" aria-label="{% trans 'Admin' %}" title="{% trans 'Admin' %}">
-                            <i class="fas fa-screwdriver-wrench"></i>
-                        </a>
-                    {% endif %}
-                    <a href="{% url 'account_settings' %}" class="jh-globalnav-link jh-nav-action" aria-label="{% trans '個人設定' %}" title="{% trans '個人設定' %}">
-                        <i class="fas fa-gear"></i>
-                    </a>
-                    <form action="{% url 'logout' %}" method="post" class="m-0 p-0 d-flex">
-                        {% csrf_token %}
-                        <button type="submit" class="jh-globalnav-link jh-nav-action" aria-label="{% trans 'サインアウト' %}" title="{% trans 'サインアウト' %}"><i class="fas fa-right-from-bracket"></i></button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'login' %}" class="jh-globalnav-link jh-nav-action" aria-label="{% trans 'サインイン' %}" title="{% trans 'サインイン' %}"><i class="fas fa-user-circle"></i></a>
-                {% endif %}
-            </li>
-
-            <!-- スマートフォン用: アカウントとメニューボタン (734px 以下でのみ表示) -->
-            <li class="jh-globalnav-item jh-globalnav-mobile-actions">
-                {% if user.is_authenticated %}{% include "accounts/_notification_button.html" with btn_class="jh-nav-icon-btn" %}{% endif %}
-                <a href="{% if user.is_authenticated %}{{ user.get_absolute_url }}{% else %}{% url 'login' %}{% endif %}"
-                   class="jh-globalnav-link jh-nav-icon-btn" data-nav-account
-                   {% if user.is_authenticated %}data-profile="{{ user.username }}" aria-haspopup="dialog"{% endif %}
-                   aria-label="{% if user.is_authenticated %}{{ user.public_name }}{% else %}{% trans 'サインイン' %}{% endif %}">
-                    {% if user.is_authenticated and user.avatar %}<img class="jh-nav-avatar" src="{{ user.avatar.url }}" alt="">{% else %}<i class="fas {% if user.is_authenticated %}fa-user{% else %}fa-user-circle{% endif %}"></i>{% endif %}{% if user.is_authenticated %}{% admin_badge user %}{% endif %}
+            {% if user.is_authenticated %}
+                {% include "accounts/_notification_button.html" with btn_class="jh-nav-action" %}
+                <a href="{{ user.get_absolute_url }}" class="jh-globalnav-link jh-nav-action" data-nav-account data-profile="{{ user.username }}" aria-haspopup="dialog" aria-label="{{ user.public_name }}" title="{{ user.public_name }}">
+                    {% if user.avatar %}<img class="jh-nav-avatar" src="{{ user.avatar.url }}" alt="">{% else %}<i class="fas fa-user"></i>{% endif %}{% admin_badge user %}
                 </a>
                 {% if user.is_superuser %}
-                <a href="{% url 'dashboard:index' %}" class="jh-globalnav-link jh-nav-icon-btn jh-dashboard-link" aria-label="{% trans '管理者ダッシュボード' %}">
-                    <i class="fas fa-gauge-high"></i>{% with open_reports=dashboard_open_reports %}{% if open_reports %}<span class="jh-dashboard-badge" aria-hidden="true">{{ open_reports }}</span>{% endif %}{% endwith %}
-                </a>
+                    {% with open_reports=dashboard_open_reports %}
+                    <a href="{% url 'dashboard:index' %}" class="jh-globalnav-link jh-nav-action jh-dashboard-link" aria-label="{% trans '管理者ダッシュボード' %}{% if open_reports %} ({% blocktrans count counter=open_reports %}未対応の通報 {{ counter }} 件{% plural %}未対応の通報 {{ counter }} 件{% endblocktrans %}){% endif %}" title="{% trans '管理者ダッシュボード' %}">
+                        <i class="fas fa-gauge-high"></i>{% if open_reports %}<span class="jh-dashboard-badge" aria-hidden="true">{{ open_reports }}</span>{% endif %}
+                    </a>
+                    {% endwith %}
                 {% endif %}
-                <button type="button" class="jh-nav-icon-btn jh-menu-btn" id="jh-menu-btn"
-                        aria-controls="jh-mobile-menu" aria-expanded="false" aria-label="{% trans 'メニュー' %}">
-                    <span class="jh-menu-btn-bar"></span>
-                    <span class="jh-menu-btn-bar"></span>
-                </button>
-            </li>
-        </ul>
+                {% if user.is_staff %}
+                    <a href="{% url 'admin:index' %}" class="jh-globalnav-link jh-nav-action" aria-label="{% trans 'Admin' %}" title="{% trans 'Admin' %}">
+                        <i class="fas fa-screwdriver-wrench"></i>
+                    </a>
+                {% endif %}
+                <a href="{% url 'account_settings' %}" class="jh-globalnav-link jh-nav-action" aria-label="{% trans '個人設定' %}" title="{% trans '個人設定' %}">
+                    <i class="fas fa-gear"></i>
+                </a>
+                <form action="{% url 'logout' %}" method="post" class="m-0 p-0 d-flex">
+                    {% csrf_token %}
+                    <button type="submit" class="jh-globalnav-link jh-nav-action" aria-label="{% trans 'サインアウト' %}" title="{% trans 'サインアウト' %}"><i class="fas fa-right-from-bracket"></i></button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="jh-globalnav-link jh-nav-action" aria-label="{% trans 'サインイン' %}" title="{% trans 'サインイン' %}"><i class="fas fa-user-circle"></i></a>
+            {% endif %}
+        </div>
+
+        <!-- スマートフォン用: アカウントとメニューボタン (734px 以下でのみ表示) -->
+        <div class="jh-globalnav-item jh-globalnav-mobile-actions">
+            {% if user.is_authenticated %}{% include "accounts/_notification_button.html" with btn_class="jh-nav-icon-btn" %}{% endif %}
+            <a href="{% if user.is_authenticated %}{{ user.get_absolute_url }}{% else %}{% url 'login' %}{% endif %}"
+               class="jh-globalnav-link jh-nav-icon-btn" data-nav-account
+               {% if user.is_authenticated %}data-profile="{{ user.username }}" aria-haspopup="dialog"{% endif %}
+               aria-label="{% if user.is_authenticated %}{{ user.public_name }}{% else %}{% trans 'サインイン' %}{% endif %}">
+                {% if user.is_authenticated and user.avatar %}<img class="jh-nav-avatar" src="{{ user.avatar.url }}" alt="">{% else %}<i class="fas {% if user.is_authenticated %}fa-user{% else %}fa-user-circle{% endif %}"></i>{% endif %}{% if user.is_authenticated %}{% admin_badge user %}{% endif %}
+            </a>
+            {% if user.is_superuser %}
+            <a href="{% url 'dashboard:index' %}" class="jh-globalnav-link jh-nav-icon-btn jh-dashboard-link" aria-label="{% trans '管理者ダッシュボード' %}">
+                <i class="fas fa-gauge-high"></i>{% with open_reports=dashboard_open_reports %}{% if open_reports %}<span class="jh-dashboard-badge" aria-hidden="true">{{ open_reports }}</span>{% endif %}{% endwith %}
+            </a>
+            {% endif %}
+            <button type="button" class="jh-nav-icon-btn jh-menu-btn" id="jh-menu-btn"
+                    aria-controls="jh-mobile-menu" aria-expanded="false" aria-label="{% trans 'メニュー' %}">
+                <span class="jh-menu-btn-bar"></span>
+                <span class="jh-menu-btn-bar"></span>
+            </button>
+        </div>
     </nav>
+    {% endwith %}
 
     {% if user.is_authenticated %}
     <!-- 通知のドロップダウン (中身は notifications.js が開いたときに読み込む。スマートフォンでは画面幅いっぱいの一覧) -->
@@ -211,25 +194,36 @@
 
     <!-- Main content -->
     {% block main_content %}
-    <main id="content" role="main" style="padding-top: 48px;">
+    <main id="content" role="main" style="padding-top: var(--jh-nav-h);">
         {% block content %}{% endblock %}
     </main>
     {% endblock %}
 
     <!-- Footer -->
-    <footer class="jh-section" style="padding: 40px 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 12px; color: var(--jh-text-muted);">
+    <footer class="jh-section" style="padding: 40px 20px; border-top: 1px solid var(--jh-card-border); font-size: 12px; color: var(--jh-text-muted);">
         <div style="max-width: 980px; margin: 0 auto;">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
                 <div>
                     <span class="fw-bold text-light">JE6HUB.com</span>
                     <span class="ms-3">© 2026 Yuta Kumadaki. All rights reserved.</span>
                 </div>
-                <div class="d-flex gap-4">
+                <div class="d-flex flex-wrap justify-content-center align-items-center gap-4">
                     <a href="{% url 'core:resume' %}" class="text-decoration-none" style="color: var(--jh-text-muted);">Resume</a>
                     <a href="{% url 'photraveler:map' %}" class="text-decoration-none" style="color: var(--jh-text-muted);">WanderLens</a>
                     <a href="{% url 'community:list' %}" class="text-decoration-none" style="color: var(--jh-text-muted);">Lounge</a>
                     <a href="{% url 'blog:list' %}" class="text-decoration-none" style="color: var(--jh-text-muted);">Blogs</a>
                     <a href="{% url 'core:contact' %}" class="text-decoration-none" style="color: var(--jh-text-muted);">Contact</a>
+                    <form action="{% url 'set_language' %}" method="post" class="m-0">
+                        {% csrf_token %}
+                        <input name="next" type="hidden" value="{{ redirect_to }}">
+                        {% get_current_language as LANGUAGE_CODE %}
+                        {% get_available_languages as LANGUAGES %}
+                        <select name="language" class="jh-footer-lang" onchange="this.form.submit()" aria-label="{% trans 'Language' %}">
+                            {% for lang in LANGUAGES %}
+                            <option value="{{ lang.0 }}" {% if lang.0 == LANGUAGE_CODE %}selected{% endif %}>{{ lang.1 }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
                 </div>
             </div>
         </div>
@@ -251,7 +245,7 @@
     <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 10000;">
         {% if messages %}
             {% for message in messages %}
-            <div class="toast align-items-center text-bg-dark border-0 mb-2" role="alert" aria-live="assertive" aria-atomic="true" style="background: rgba(var(--jh-glass-rgb), 0.8)!important; backdrop-filter: blur(20px); border-radius: 12px;">
+            <div class="toast align-items-center text-bg-dark border-0 mb-2" role="alert" aria-live="assertive" aria-atomic="true" style="background: var(--jh-float)!important; -webkit-backdrop-filter: var(--jh-frost); backdrop-filter: var(--jh-frost); box-shadow: var(--jh-float-rim); border-radius: 22px;">
                 <div class="d-flex">
                     <div class="toast-body fw-bold text-light">{{ message }}</div>
                     <button type="button" class="btn-close btn-close-white me-2 m-auto" data-mdb-dismiss="toast" aria-label="Close"></button>
@@ -261,56 +255,14 @@
         {% endif %}
     </div>
 
-    {# ガラスのボタンの動き。LiquidGlass.init より前に data-config を整えるので、下の module より先に読む #}
-    <script src="{% static 'js/glass-motion.js' %}?v=2"></script>
-    <script type="module" async>
-        // LiquidGlass はガラスのあるページでのみ読み込む (バージョン固定で長期キャッシュ可能)
-        // async: 後ろの外部スクリプト (mdb / MusicKit) の読み込みを待たずに、ここまで解析できた時点で始める
-        const roots = [...document.querySelectorAll('.liquid-glass-root')];
-        if (roots.length) {
-            const { LiquidGlass } = await import('https://cdn.jsdelivr.net/npm/@ybouane/liquidglass@1.0.3/dist/index.js');
-
-            // ライブラリは読み込み未完了の <img> を描画せず、読み込み完了後も自動では
-            // 再描画しない。背景画像とフォントを待ってから init する (最大 2.5 秒)。
-            const loaded = (img) => img.complete ? Promise.resolve() : new Promise((resolve) => {
-                img.addEventListener('load', resolve, { once: true });
-                img.addEventListener('error', resolve, { once: true });
-            });
-            const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-
-            // Every .liquid-glass-root gets its own instance, initialised in parallel.
-            // Glass elements must be direct children of their root and carry
-            // their settings in data-config.
-            await Promise.all(roots.map(async (root) => {
-                const glassEls = root.querySelectorAll(':scope > .liquid-glass-btn, :scope > .liquid-glass-panel');
-                if (glassEls.length === 0) return;
-                const images = [...root.querySelectorAll(':scope > img')];
-                await Promise.race([
-                    Promise.all([fontsReady, ...images.map(loaded)]),
-                    new Promise((resolve) => setTimeout(resolve, 2500)),
-                ]);
-                try {
-                    const instance = await LiquidGlass.init({ root, glassElements: glassEls });
-                    root.classList.add('liquid-glass-ready');
-                    window.jhGlassMotion?.bind(instance, glassEls);
-                    // タイムアウト後に読み込まれた画像は、届いた時点で再キャプチャさせる
-                    images.filter((img) => !img.complete).forEach((img) => {
-                        img.addEventListener('load', () => instance.markChanged(img), { once: true });
-                    });
-                } catch (err) {
-                    // WebGL unavailable etc. — fall back to CSS frosted glass
-                    root.classList.add('liquid-glass-fallback');
-                    console.error('LiquidGlass init failed:', err);
-                }
-            }));
-        }
-    </script>
+    {# 外部のスクリプト (mdb / MusicKit) を待たずにガラスを描き始める #}
+    <script src="{% static 'js/liquid-glass.js' %}?v=1" data-engine="{% static 'vendor/glass-controls/glass-controls.min.js' %}"></script>
 
     <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/6.4.0/mdb.min.js"></script>
     <script src="https://js-cdn.music.apple.com/musickit/v1/musickit.js" async></script>
-    <script type="text/javascript" src="{% static 'js/main.js' %}"></script>
+    <script type="text/javascript" src="{% static 'js/main.js' %}?v=2"></script>
     <script src="{% static 'js/color-scheme.js' %}?v=1"></script>
-    <script src="{% static 'js/guide-tour.js' %}?v=1" data-url="{% url 'core:guide_tour' %}"></script>
+    <script src="{% static 'js/guide-tour.js' %}?v=2" data-url="{% url 'core:guide_tour' %}"></script>
     {% if user.is_authenticated %}<script src="{% static 'js/mentions.js' %}?v=1" data-url="{% url 'mention_search' %}"></script>
     <script src="{% static 'js/notifications.js' %}?v=1" data-url="{% url 'notifications_api' %}"
             data-label="{% trans '通知' %}" data-label-unread="{% trans '通知 (未読 %(count)s 件)' %}" data-error="{% trans '通知を読み込めませんでした。' %}"></script>{% endif %}

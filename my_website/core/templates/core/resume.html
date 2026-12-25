@@ -6,7 +6,7 @@
 {% block seo %}{% include "_seo.html" with seo_title="Resume — "|add:resume.name seo_description=resume.summary|default:resume.tagline %}{% endblock %}
 {% block structured_data %}{% load seo %}{% resume_ld resume %}{% endblock %}
 
-{% block glass_preload %}{% include "_liquid_glass_preload.html" with hero="img/hero/resume-marble" %}{% endblock %}
+{% block hero_preload %}{% include "_hero_preload.html" with hero="img/hero/resume-marble" %}{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -21,16 +21,16 @@
     .resume-lead { font-size: 21px; line-height: 1.52; color: var(--jh-text); margin: 0; }
 
     .resume-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-    .resume-stat { background: var(--jh-card-bg); border-radius: 28px; padding: 32px; }
+    .resume-stat { background: var(--jh-panel); box-shadow: var(--jh-panel-rim); border-radius: 28px; padding: 32px; }
     .resume-stat strong { display: block; font-size: clamp(40px, 5vw, 56px); font-weight: 600; line-height: 1.07; }
     .resume-stat span { color: var(--jh-text-muted); font-size: 17px; }
 
     .resume-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-    .resume-tile { background: var(--jh-card-bg); border-radius: 28px; padding: 36px 32px; }
+    .resume-tile { background: var(--jh-panel); box-shadow: var(--jh-panel-rim); border-radius: 28px; padding: 36px 32px; }
     .resume-tile h3 { font-size: 24px; font-weight: 600; margin: 0 0 12px; }
     .resume-tile p { color: var(--jh-text-muted); font-size: 17px; line-height: 1.47; margin: 0; }
 
-    .resume-rows { background: var(--jh-card-bg); border-radius: 28px; padding: 8px 32px; }
+    .resume-rows { background: var(--jh-panel); box-shadow: var(--jh-panel-rim); border-radius: 28px; padding: 8px 32px; }
     .resume-row { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; padding: 28px 0; }
     .resume-row + .resume-row { border-top: 1px solid var(--jh-line); }
     .resume-row-period { color: var(--jh-text-muted); font-size: 17px; }
@@ -49,7 +49,8 @@
     .resume-project {
         display: flex;
         flex-direction: column;
-        background: var(--jh-card-bg);
+        background: var(--jh-panel);
+        box-shadow: var(--jh-panel-rim);
         border-radius: 28px;
         overflow: hidden;
         color: var(--jh-text);
@@ -99,13 +100,13 @@
     /* ヒーローは写真の上なのでどのスキームでも白文字 */
     #resume-glass-root .jh-hero-title { color: #fff; }
 </style>
-{% if can_edit_resume %}<link rel="stylesheet" href="{% static 'css/resume-edit.css' %}?v=1">{% endif %}
+{% if can_edit_resume %}<link rel="stylesheet" href="{% static 'css/resume-edit.css' %}?v=2">{% endif %}
 {% endblock %}
 
 {% block content %}
-<!-- Hero — LiquidGlass root (背景と glass ボタンはすべて root の直接の子) -->
-<section id="resume-glass-root" class="jh-section liquid-glass-root"
-    style="position: relative; overflow: hidden; padding-top: 110px; padding-bottom: 80px; text-align: center;">
+<!-- Hero (ボタンは背後の写真を屈折させるガラス) -->
+<section id="resume-glass-root" class="jh-section jh-under-nav"
+    style="position: relative; overflow: hidden; padding-top: 170px; padding-bottom: 80px; text-align: center;">
     {% include "_hero_image.html" with hero="img/hero/resume-marble" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; z-index: 0;" %}
     <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 45%, rgba(0,0,0,0.75) 100%); pointer-events: none; z-index: 1;"></div>
 
@@ -115,13 +116,11 @@
     </div>
 
     <a href="{% url 'core:contact' %}" id="resume-glass-btn-1" class="liquid-glass-btn"
-        data-config='{"button":true, "cornerRadius":28, "blurAmount":0.25, "brightness":-0.15}'
-        style="display: inline-flex; align-items: center; padding: 14px 28px; color: #fff; text-decoration: none; font-weight: 600; font-size: 17px; margin: 16px 8px 0; z-index: 2;">
+        style="margin: 16px 6px 0; font-weight: 600; z-index: 2;">
         <span class="label">{% trans "お問い合わせ" %}</span>
     </a>
     <a href="#work" id="resume-glass-btn-2" class="liquid-glass-btn"
-        data-config='{"button":true, "cornerRadius":28, "blurAmount":0.25, "brightness":-0.15}'
-        style="display: inline-flex; align-items: center; padding: 14px 28px; color: #fff; text-decoration: none; font-weight: 600; font-size: 17px; margin: 16px 8px 0; z-index: 2;">
+        style="margin: 16px 6px 0; font-weight: 600; z-index: 2;">
         <span class="label">{% trans "プロジェクトを見る" %}</span>
     </a>
 </section>

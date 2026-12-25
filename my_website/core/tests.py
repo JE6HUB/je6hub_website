@@ -64,7 +64,7 @@ class CoreViewsTests(TestCase):
     def test_site_name_and_logo_in_header(self):
         response = self.client.get(reverse('core:resume'))
         self.assertContains(response, '<title>Resume — Yuta Kumadaki — JE6HUB.com</title>', html=False)
-        self.assertContains(response, 'class="je6hub-logo"', count=2)  # global + condensed nav
+        self.assertContains(response, 'class="je6hub-logo"', count=1)
         self.assertContains(response, 'img/favicon.svg')
         home = self.client.get(reverse('core:home'))
         self.assertContains(home, '<title>JE6HUB.com — Blogs</title>', html=False)

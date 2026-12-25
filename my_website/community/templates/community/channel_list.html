@@ -3,22 +3,19 @@
 
 {% block title %}Community Lounge{% endblock %}
 
-{% block glass_preload %}{% include "_liquid_glass_preload.html" with hero="img/hero/lounge-fluid" %}{% endblock %}
+{% block hero_preload %}{% include "_hero_preload.html" with hero="img/hero/lounge-fluid" %}{% endblock %}
 
 {% block extra_head %}
-<link href="{% static 'css/lounge.css' %}?v=9" rel="stylesheet" />
+<link href="{% static 'css/lounge.css' %}?v=10" rel="stylesheet" />
 {% endblock %}
 
 {% block content %}
-<div class="lounge-ambient" aria-hidden="true"></div>
-
-<!-- Liquid Glass hero: 背景画像と glass 要素はすべて root の直接の子 -->
-<section class="lounge-hero liquid-glass-root" id="lounge-glass-root">
+<!-- Hero: 写真の上のガラス板 -->
+<section class="lounge-hero jh-under-nav" id="lounge-glass-root">
     {% include "_hero_image.html" with hero="img/hero/lounge-fluid" class="lounge-hero-bg" %}
     <div class="lounge-hero-tint"></div>
 
-    <div class="liquid-glass-panel lounge-hero-panel"
-         data-config='{"cornerRadius":40, "blurAmount":0.35, "brightness":-0.12, "refraction":0.8}'>
+    <div class="liquid-glass-panel lounge-hero-panel">
         <span class="label">
             <h1 class="lounge-hero-title">Lounge</h1>
             <p class="lounge-hero-lead">{% trans "興味のあるトピックに参加して、自由に語り合いましょう。" %}</p>
@@ -27,14 +24,12 @@
 
     <div class="lounge-hero-break"></div>
 
-    <a href="{% url 'community:create' %}" class="liquid-glass-btn"
-       data-config='{"button":true, "cornerRadius":28, "blurAmount":0.25, "brightness":-0.15}'>
+    <a href="{% url 'community:create' %}" class="liquid-glass-btn">
         <span class="label">
             {% trans "チャンネルを作成" %}
         </span>
     </a>
-    <a href="#lounge-channels" class="liquid-glass-btn"
-       data-config='{"button":true, "cornerRadius":28, "blurAmount":0.25, "brightness":-0.15}'>
+    <a href="#lounge-channels" class="liquid-glass-btn">
         <span class="label">
             {% trans "チャンネルを探す" %}
         </span>

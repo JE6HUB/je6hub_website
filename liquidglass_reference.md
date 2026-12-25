@@ -1,3 +1,5 @@
+> **注意**: このライブラリ (@ybouane/liquidglass) はもう使っていません。今のガラスのデザインは [docs/liquid-glass.md](docs/liquid-glass.md) を見てください。
+
 # LiquidGlass — WebGL Glass Effects for the Web
 
 > **公式サイト**: [https://liquid-glass.ybouane.com](https://liquid-glass.ybouane.com)  

@@ -10,7 +10,7 @@
 {% block structured_data %}{% if post.is_published %}{% load seo %}{% blog_posting_ld post %}{% endif %}{% endblock %}
 
 {% block extra_head %}
-<link href="{% static 'css/blog.css' %}?v=35" rel="stylesheet" />
+<link href="{% static 'css/blog.css' %}?v=37" rel="stylesheet" />
 {% if post.has_math %}
 <link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" />
 {% endif %}
@@ -139,7 +139,7 @@
 
     {% if post.template == 'feature' %}
     <!-- Feature: 全面カバー + タイトルオーバーレイ -->
-    <header class="blog-hero blog-hero--feature">
+    <header class="blog-hero blog-hero--feature jh-under-nav">
         {% if post.cover_image %}
             <img class="blog-hero-bg" src="{{ post.cover_image.url }}" alt="">
         {% else %}

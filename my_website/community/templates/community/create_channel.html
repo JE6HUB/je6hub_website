@@ -4,12 +4,10 @@
 {% block title %}{% trans "チャンネルを作成" %} — Community Lounge{% endblock %}
 
 {% block extra_head %}
-<link href="{% static 'css/lounge.css' %}?v=9" rel="stylesheet" />
+<link href="{% static 'css/lounge.css' %}?v=10" rel="stylesheet" />
 {% endblock %}
 
 {% block content %}
-<div class="lounge-ambient" aria-hidden="true"></div>
-
 <div class="lounge-page lounge-page--narrow" style="padding-top: 56px;">
     <a href="{% url 'community:list' %}" class="lounge-back">
         <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>{% trans "Loungeに戻る" %}

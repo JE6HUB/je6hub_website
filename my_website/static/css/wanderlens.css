@@ -5,7 +5,7 @@
    サイト共通トークン (--jh-*) の上に構築
    ========================================= */
 
-.wl-page { padding-top: 48px; text-align: left; }
+.wl-page { padding-top: var(--jh-nav-h); text-align: left; }
 .wl-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
 .wl-btn { padding: 10px 20px; font-size: 15px; }
 .wl-muted { color: var(--jh-text-muted); font-size: 13px; }
@@ -17,7 +17,7 @@
     align-items: center;
     gap: 4px;
     margin: 32px 0 12px;
-    color: var(--jh-accent);
+    color: var(--jh-accent-text);
     font-size: 15px;
     text-decoration: none;
 }
@@ -52,15 +52,15 @@
 .wl-hero-card {
     position: absolute;
     z-index: 500;
-    top: 24px;
+    top: calc(var(--jh-nav-h) + 12px);
     left: max(20px, calc((100vw - 1200px) / 2 + 20px));
     width: min(380px, calc(100vw - 40px));
     padding: 28px;
     border-radius: 28px;
-    background: rgba(var(--jh-glass-rgb), 0.72);
-    backdrop-filter: saturate(180%) blur(24px);
-    -webkit-backdrop-filter: saturate(180%) blur(24px);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    background: var(--jh-float);
+    -webkit-backdrop-filter: var(--jh-frost);
+    backdrop-filter: var(--jh-frost);
+    box-shadow: var(--jh-float-rim);
 }
 .wl-hero-title { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
 .wl-hero-lead { color: var(--jh-text-muted); font-size: 17px; margin: 4px 0 20px; }
@@ -70,7 +70,7 @@
 .wl-map-search {
     position: absolute;
     z-index: 500;
-    top: 24px;
+    top: calc(var(--jh-nav-h) + 12px);
     right: max(20px, calc((100vw - 1200px) / 2 + 20px));
     width: min(320px, calc(100vw - 40px));
     display: flex;
@@ -79,10 +79,10 @@
     height: 44px;
     padding: 0 14px;
     border-radius: 980px;
-    background: rgba(var(--jh-glass-rgb), 0.8);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    background: var(--jh-float);
+    -webkit-backdrop-filter: var(--jh-frost);
+    backdrop-filter: var(--jh-frost);
+    box-shadow: var(--jh-float-rim);
 }
 .wl-map-frame .wl-map-search { top: 16px; right: 16px; }
 .wl-map-search input { flex: 1; min-width: 0; border: none; outline: none; background: none; color: var(--jh-text); font-size: 15px; }
@@ -96,10 +96,10 @@
     flex-direction: column;
     border-radius: 14px;
     overflow: hidden;
-    background: rgba(var(--jh-glass-rgb), 0.8);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    background: var(--jh-float);
+    -webkit-backdrop-filter: var(--jh-frost);
+    backdrop-filter: var(--jh-frost);
+    box-shadow: var(--jh-float-rim);
 }
 .wl-map-frame .wl-map-controls { right: 16px; bottom: 140px; }
 .wl-ctl {
@@ -115,7 +115,7 @@
 }
 .wl-ctl + .wl-ctl { border-top: 1px solid rgba(var(--jh-fg-rgb), 0.1); }
 .wl-ctl:hover { background: rgba(var(--jh-fg-rgb), 0.08); }
-.wl-ctl[aria-pressed="true"] { color: var(--jh-accent); }
+.wl-ctl[aria-pressed="true"] { color: var(--jh-accent-text); }
 .wl-ctl .material-symbols-outlined { font-size: 22px; }
 
 /* 候補リスト (場所検索) */
@@ -129,8 +129,10 @@
     margin: 0;
     padding: 6px;
     border-radius: 14px;
-    background: var(--jh-card-bg);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    background: var(--jh-float);
+    -webkit-backdrop-filter: var(--jh-frost);
+    backdrop-filter: var(--jh-frost);
+    box-shadow: var(--jh-float-rim);
     max-height: 320px;
     overflow-y: auto;
 }
@@ -162,7 +164,10 @@
     margin: 0;
     padding: 12px 16px;
     border-radius: 14px;
-    background: rgba(var(--jh-glass-rgb), 0.9);
+    background: var(--jh-float);
+    -webkit-backdrop-filter: var(--jh-frost);
+    backdrop-filter: var(--jh-frost);
+    box-shadow: var(--jh-float-rim);
     color: var(--jh-text-muted);
     font-size: 14px;
     text-align: center;
@@ -248,14 +253,15 @@
     border: none;
     border-radius: 24px;
     overflow: hidden;
-    background: var(--jh-card-bg);
+    background: var(--jh-panel);
+    box-shadow: var(--jh-panel-rim);
     color: var(--jh-text);
     text-align: left;
     cursor: pointer;
     scroll-snap-align: start;
     transition: background-color 0.25s ease;
 }
-.wl-card:hover { background: var(--jh-card-hover); }
+.wl-card:hover { background: var(--jh-panel-hover); }
 .wl-card-media { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; background: var(--jh-card-bg-2); overflow: hidden; }
 .wl-card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .wl-card:hover .wl-card-media img { transform: scale(1.04); }
@@ -263,7 +269,7 @@
 .wl-card-body { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px 20px; }
 .wl-card-body strong { font-size: 17px; font-weight: 600; line-height: 1.3; }
 .wl-card-body small { font-size: 13px; color: var(--jh-text-muted); }
-.wl-card-owner { color: var(--jh-accent) !important; }
+.wl-card-owner { color: var(--jh-accent-text) !important; }
 
 .wl-travelers { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
 .wl-traveler {
@@ -272,7 +278,8 @@
     aspect-ratio: 4 / 3;
     border-radius: 24px;
     overflow: hidden;
-    background: var(--jh-card-bg);
+    background: var(--jh-panel);
+    box-shadow: var(--jh-panel-rim);
     color: #fff;
     text-decoration: none;
 }
@@ -302,7 +309,8 @@
 .wl-empty {
     padding: 48px 24px;
     border-radius: 28px;
-    background: var(--jh-card-bg);
+    background: var(--jh-panel);
+    box-shadow: var(--jh-panel-rim);
     text-align: center;
     color: var(--jh-text-muted);
     font-size: 17px;
@@ -323,7 +331,7 @@
 .wl-timeline { padding: 8px 0 40px; }
 .wl-tl-group { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; padding: 28px 0; }
 .wl-tl-group + .wl-tl-group { border-top: 1px solid var(--jh-line); }
-.wl-tl-month { font-size: 21px; font-weight: 600; margin: 0; position: sticky; top: 72px; align-self: start; }
+.wl-tl-month { font-size: 21px; font-weight: 600; margin: 0; position: sticky; top: calc(var(--jh-nav-h) + 4px); align-self: start; }
 .wl-tl-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
 
 .wl-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px; padding: 8px 0 40px; }
@@ -338,10 +346,12 @@
 .wl-sheet, .wl-editor {
     padding: 0;
     border: none;
-    background: var(--jh-card-bg);
+    background: var(--jh-float);
+    -webkit-backdrop-filter: var(--jh-frost);
+    backdrop-filter: var(--jh-frost);
+    box-shadow: var(--jh-float-rim);
     color: var(--jh-text);
     border-radius: 28px;
-    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7);
 }
 .wl-sheet::backdrop, .wl-editor::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .wl-sheet { width: min(1080px, calc(100vw - 32px)); max-height: calc(100vh - 48px); }
@@ -398,9 +408,10 @@
     margin-top: -20px;
     border: none;
     border-radius: 50%;
-    background: rgba(var(--jh-glass-rgb), 0.7);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: var(--jh-float);
+    -webkit-backdrop-filter: var(--jh-frost);
+    backdrop-filter: var(--jh-frost);
+    box-shadow: var(--jh-float-rim);
     color: #fff;
     display: inline-flex;
     align-items: center;
@@ -447,7 +458,7 @@
     padding: 0;
     border: none;
     background: none;
-    color: var(--jh-accent);
+    color: var(--jh-accent-text);
     font-size: 15px;
     cursor: pointer;
 }
@@ -500,7 +511,7 @@
     transition: border-color 0.2s ease, background 0.2s ease;
 }
 .wl-drop:hover, .wl-drop.is-over, .wl-drop:focus-visible { outline: none; border-color: var(--jh-accent); background: rgba(var(--jh-accent-rgb), 0.08); }
-.wl-drop .material-symbols-outlined { font-size: 30px; color: var(--jh-accent); }
+.wl-drop .material-symbols-outlined { font-size: 30px; color: var(--jh-accent-text); }
 .wl-drop small { font-size: 12px; }
 .wl-thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
 .wl-thumbs:empty { display: none; }
@@ -571,12 +582,12 @@
     transform: translateX(-50%);
     padding: 12px 20px;
     border-radius: 980px;
-    background: rgba(var(--jh-glass-rgb), 0.92);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: var(--jh-float);
+    -webkit-backdrop-filter: var(--jh-frost);
+    backdrop-filter: var(--jh-frost);
+    box-shadow: var(--jh-float-rim);
     color: var(--jh-text);
     font-size: 14px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     animation: wl-pop 0.25s ease;
     transition: opacity 0.3s ease;
 }
@@ -627,10 +638,10 @@
     .wl-sheet-head .wl-icon-btn {
         width: 40px;
         height: 40px;
-        background: rgba(var(--jh-glass-rgb), 0.72);
-        backdrop-filter: saturate(180%) blur(20px);
-        -webkit-backdrop-filter: saturate(180%) blur(20px);
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        background: var(--jh-float);
+        -webkit-backdrop-filter: var(--jh-frost);
+        backdrop-filter: var(--jh-frost);
+        box-shadow: var(--jh-float-rim);
     }
     /* コメント入力欄は画面下に固定し、コメントを読みながら書けるようにする */
     .wl-comment-form {
@@ -639,9 +650,10 @@
         bottom: 0;
         margin: 0 -20px;
         padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
-        background: rgba(var(--jh-glass-rgb), 0.9);
-        backdrop-filter: saturate(180%) blur(20px);
-        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        background: var(--jh-float);
+        -webkit-backdrop-filter: var(--jh-frost);
+        backdrop-filter: var(--jh-frost);
+        box-shadow: var(--jh-float-rim);
         border-top: 1px solid rgba(var(--jh-fg-rgb), 0.08);
     }
     .wl-comment-list { margin-bottom: 4px; }

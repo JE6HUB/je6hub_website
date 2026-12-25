@@ -41,15 +41,15 @@
     --jh-text: #f5f5f7;
     --jh-text-rgb: 245, 245, 247;
     --jh-text-body: #e8e8ed; /* 記事本文など長い文章の文字 */
-    --jh-text-muted: #86868b;
+    --jh-text-muted: #a8a8ab;
     --jh-fg-rgb: 255, 255, 255; /* rgba(var(--jh-fg-rgb), x): 背景に重ねる薄い線や面 (ダークでは白、ライトでは黒) */
     --jh-card-border: rgba(var(--jh-fg-rgb), 0.1);
     --jh-accent: #2997ff; /* アクセント (リンク / ダーク背景) */
+    --jh-accent-text: #52abff; /* リンクなどの文字。背後の光の上でも読めるよう少し明るい */
     --jh-accent-rgb: 41, 151, 255;
     --jh-button: #0071e3; /* ボタン */
     --jh-button-hover: #0077ed;
     --jh-glass-rgb: 28, 28, 30; /* rgba(var(--jh-glass-rgb), x): 半透明のパネル */
-    --jh-nav-bg: rgba(var(--jh-bg-rgb), 0.72);
     --jh-glass: rgba(var(--jh-glass-rgb), 0.6);
     --jh-glass-border: rgba(var(--jh-fg-rgb), 0.15);
     /* 固定の明るい色 (記事のアクセント、緑やオレンジのバッジなど) を文字に使うときに混ぜる黒の割合。
@@ -63,6 +63,45 @@
     --jh-purple: color-mix(in srgb, #bf5af2, #000 var(--jh-accent-shade));
     --jh-pink: color-mix(in srgb, #ff375f, #000 var(--jh-accent-shade));
     color-scheme: dark; /* スクロールバーやフォーム部品もスキームに合わせる */
+
+    /* ── Liquid Glass の素材 ──
+       面は 3 種類。くわしくは docs/liquid-glass.md。
+       panel: ページに置くカード。背後の光 (.jh-ambient) が透ける。数が多いのでぼかしは使わない
+       float: 内容の上に浮くもの (メニュー・ダイアログ・ツールバー)。すりガラスで下の文字をぼかす
+       control: ボタン・ナビ・タブ。WebGL のガラス (static/js/liquid-glass.js)。色は --gc-* で決まる */
+    /* 半透明の面は background-color ではなくグラデーションで書く。エンジンは「最初に色の付いた祖先」を
+       不透明な下地とみなすので、半透明の background-color の上のボタンは白く浮いてしまう */
+    --jh-panel: linear-gradient(160deg, rgba(255, 255, 255, 0.105), rgba(255, 255, 255, 0.045));
+    --jh-panel-hover: linear-gradient(160deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.085));
+    --jh-panel-rim: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 16px 40px -20px rgba(0, 0, 0, 0.6);
+    --jh-float: rgba(var(--jh-glass-rgb), 0.66);
+    --jh-float-rim: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+        0 24px 60px -12px rgba(0, 0, 0, 0.6), 0 2px 10px rgba(0, 0, 0, 0.2);
+    --jh-frost: blur(28px) saturate(180%);
+    --jh-field: rgba(0, 0, 0, 0.28); /* 入力欄: ガラスに彫り込んだくぼみ */
+    /* 背後の光の色 (アクセント色に、スキームごとの 2 色を足す) */
+    --jh-glow-b: 140, 80, 255;
+    --jh-glow-c: 0, 180, 175;
+    --jh-glow-alpha: 0.26;
+    /* ヘッダーのガラス: 上の余白 + 高さ。--jh-nav-h は内容を下げる量 */
+    --jh-nav-top: 10px;
+    --jh-nav-bar: 52px;
+    --jh-nav-h: calc(var(--jh-nav-top) + var(--jh-nav-bar) + 10px);
+
+    /* WebGL のガラス (static/vendor/glass-controls) の色 */
+    --gc-tint: #fff;
+    --gc-tint-amount: 10%;
+    --gc-blur: 2px;
+    --gc-ink: var(--jh-text);
+    --gc-halo: rgba(0, 0, 0, 0.35);
+    --gc-accent: var(--jh-button);
+    --gc-pill: var(--jh-card-bg-3);
+    --gc-pill-ink: var(--jh-text);
+    --gc-track: rgba(var(--jh-fg-rgb), 0.2);
+    --gc-track-fill: var(--jh-accent);
+    --gc-rim: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    --gc-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
 /* =========================================
@@ -71,6 +110,8 @@
    ライト: daylight / sky / mint / sand / blossom / lavender
    ========================================= */
 html[data-jh-scheme="ocean"] {
+    --jh-glow-b: 40, 110, 220;
+    --jh-glow-c: 20, 200, 190;
     --jh-bg: #03101d;
     --jh-bg-rgb: 3, 16, 29;
     --jh-surface-sunken: #061423;
@@ -81,14 +122,17 @@ html[data-jh-scheme="ocean"] {
     --jh-card-bg-3: #26405f;
     --jh-line: #2f4a69;
     --jh-line-strong: #3a5677;
-    --jh-text-muted: #8a9bb0;
+    --jh-text-muted: #b9c3d0;
     --jh-accent: #4cc2ff;
+    --jh-accent-text: #65cbff;
     --jh-accent-rgb: 76, 194, 255;
     --jh-button: #0a7fd0;
     --jh-button-hover: #168ddf;
     --jh-glass-rgb: 16, 35, 56;
 }
 html[data-jh-scheme="forest"] {
+    --jh-glow-b: 30, 150, 140;
+    --jh-glow-c: 150, 200, 70;
     --jh-bg: #050f0a;
     --jh-bg-rgb: 5, 15, 10;
     --jh-surface-sunken: #08140d;
@@ -99,14 +143,17 @@ html[data-jh-scheme="forest"] {
     --jh-card-bg-3: #294433;
     --jh-line: #314d3b;
     --jh-line-strong: #3a5a45;
-    --jh-text-muted: #87a090;
+    --jh-text-muted: #b6c5bb;
     --jh-accent: #4fd18b;
+    --jh-accent-text: #5dd594;
     --jh-accent-rgb: 79, 209, 139;
     --jh-button: #188a50;
     --jh-button-hover: #1f995a;
     --jh-glass-rgb: 19, 36, 26;
 }
 html[data-jh-scheme="ember"] {
+    --jh-glow-b: 230, 70, 60;
+    --jh-glow-c: 255, 190, 80;
     --jh-bg: #120a06;
     --jh-bg-rgb: 18, 10, 6;
     --jh-surface-sunken: #170d08;
@@ -117,14 +164,17 @@ html[data-jh-scheme="ember"] {
     --jh-card-bg-3: #483226;
     --jh-line: #523a2c;
     --jh-line-strong: #5e4434;
-    --jh-text-muted: #a8968a;
+    --jh-text-muted: #c8bdb5;
     --jh-accent: #ff9f5a;
+    --jh-accent-text: #ffa96a;
     --jh-accent-rgb: 255, 159, 90;
     --jh-button: #cc5512;
     --jh-button-hover: #db611c;
     --jh-glass-rgb: 39, 25, 18;
 }
 html[data-jh-scheme="sakura"] {
+    --jh-glow-b: 170, 90, 240;
+    --jh-glow-c: 255, 150, 120;
     --jh-bg: #12070d;
     --jh-bg-rgb: 18, 7, 13;
     --jh-surface-sunken: #170a11;
@@ -135,14 +185,17 @@ html[data-jh-scheme="sakura"] {
     --jh-card-bg-3: #4a2b3c;
     --jh-line: #553245;
     --jh-line-strong: #613a50;
-    --jh-text-muted: #ad91a0;
+    --jh-text-muted: #c7b4be;
     --jh-accent: #ff85b8;
+    --jh-accent-text: #ff97c3;
     --jh-accent-rgb: 255, 133, 184;
     --jh-button: #c93673;
     --jh-button-hover: #d84481;
     --jh-glass-rgb: 40, 20, 31;
 }
 html[data-jh-scheme="amethyst"] {
+    --jh-glow-b: 80, 110, 255;
+    --jh-glow-c: 230, 90, 200;
     --jh-bg: #0a0718;
     --jh-bg-rgb: 10, 7, 24;
     --jh-surface-sunken: #0e0a1f;
@@ -153,8 +206,9 @@ html[data-jh-scheme="amethyst"] {
     --jh-card-bg-3: #362e5b;
     --jh-line: #3e3566;
     --jh-line-strong: #483e74;
-    --jh-text-muted: #9590b0;
+    --jh-text-muted: #b5b1c8;
     --jh-accent: #a58bff;
+    --jh-accent-text: #baa6ff;
     --jh-accent-rgb: 165, 139, 255;
     --jh-button: #6a46e0;
     --jh-button-hover: #7754ec;
@@ -168,11 +222,28 @@ html:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-scheme="mi
     --jh-card-bg: #ffffff;
     --jh-fg-rgb: 0, 0, 0;
     --jh-glass-rgb: 255, 255, 255;
-    --jh-nav-bg: rgba(var(--jh-bg-rgb), 0.78);
+    --jh-accent-text: var(--jh-accent);
     --jh-accent-shade: 45%; /* 明るい背景でも読めるよう、固定の明るい色を暗くする */
     --jh-on-tint: var(--jh-text);
+
+    --jh-panel: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.5));
+    --jh-panel-hover: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.72));
+    --jh-panel-rim: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.75),
+        0 0 0 0.5px rgba(0, 0, 0, 0.07), 0 18px 40px -22px rgba(0, 0, 0, 0.28);
+    --jh-float: rgba(255, 255, 255, 0.72);
+    --jh-float-rim: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+        0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 24px 60px -14px rgba(0, 0, 0, 0.3);
+    --jh-field: rgba(255, 255, 255, 0.7);
+    --jh-glow-alpha: 0.26;
+    --gc-tint-amount: 36%;
+    --gc-halo: rgba(255, 255, 255, 0.7);
+    --gc-pill: #fff;
+    --gc-rim: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    --gc-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 8px 24px rgba(0, 0, 0, 0.14);
 }
 html[data-jh-scheme="daylight"] {
+    --jh-glow-b: 150, 110, 255;
+    --jh-glow-c: 60, 200, 220;
     --jh-bg: #f5f5f7;
     --jh-bg-rgb: 245, 245, 247;
     --jh-surface-sunken: #e8e8ed;
@@ -185,13 +256,15 @@ html[data-jh-scheme="daylight"] {
     --jh-text: #1d1d1f;
     --jh-text-rgb: 29, 29, 31;
     --jh-text-body: #333336;
-    --jh-text-muted: #6e6e73;
-    --jh-accent: #0066cc;
+    --jh-text-muted: #56565a;
+    --jh-accent: #0056ab;
     --jh-accent-rgb: 0, 102, 204;
     --jh-button: #0071e3;
     --jh-button-hover: #0077ed;
 }
 html[data-jh-scheme="sky"] {
+    --jh-glow-b: 90, 150, 255;
+    --jh-glow-c: 90, 220, 210;
     --jh-bg: #eef5fb;
     --jh-bg-rgb: 238, 245, 251;
     --jh-surface-sunken: #dfeaf5;
@@ -204,13 +277,15 @@ html[data-jh-scheme="sky"] {
     --jh-text: #0d1b2a;
     --jh-text-rgb: 13, 27, 42;
     --jh-text-body: #22344a;
-    --jh-text-muted: #5b6b7d;
-    --jh-accent: #0070b8;
+    --jh-text-muted: #4b5866;
+    --jh-accent: #005b95;
     --jh-accent-rgb: 0, 112, 184;
     --jh-button: #0a7fd0;
     --jh-button-hover: #168ddf;
 }
 html[data-jh-scheme="mint"] {
+    --jh-glow-b: 70, 180, 200;
+    --jh-glow-c: 190, 220, 90;
     --jh-bg: #eff7f2;
     --jh-bg-rgb: 239, 247, 242;
     --jh-surface-sunken: #deede4;
@@ -223,13 +298,15 @@ html[data-jh-scheme="mint"] {
     --jh-text: #0f2418;
     --jh-text-rgb: 15, 36, 24;
     --jh-text-body: #23392c;
-    --jh-text-muted: #5a6f62;
-    --jh-accent: #12804a;
+    --jh-text-muted: #4b5c51;
+    --jh-accent: #0e663b;
     --jh-accent-rgb: 18, 128, 74;
     --jh-button: #188a50;
     --jh-button-hover: #1f995a;
 }
 html[data-jh-scheme="sand"] {
+    --jh-glow-b: 240, 120, 110;
+    --jh-glow-c: 250, 200, 90;
     --jh-bg: #faf4ee;
     --jh-bg-rgb: 250, 244, 238;
     --jh-surface-sunken: #f0e3d6;
@@ -242,13 +319,15 @@ html[data-jh-scheme="sand"] {
     --jh-text: #2a1a10;
     --jh-text-rgb: 42, 26, 16;
     --jh-text-body: #3d2b1f;
-    --jh-text-muted: #7a6656;
-    --jh-accent: #b84a0a;
+    --jh-text-muted: #645447;
+    --jh-accent: #953c08;
     --jh-accent-rgb: 184, 74, 10;
     --jh-button: #cc5512;
     --jh-button-hover: #db611c;
 }
 html[data-jh-scheme="blossom"] {
+    --jh-glow-b: 180, 120, 250;
+    --jh-glow-c: 255, 170, 130;
     --jh-bg: #fbf1f5;
     --jh-bg-rgb: 251, 241, 245;
     --jh-surface-sunken: #f2dfe8;
@@ -261,13 +340,15 @@ html[data-jh-scheme="blossom"] {
     --jh-text: #2a0f1c;
     --jh-text-rgb: 42, 15, 28;
     --jh-text-body: #3d2230;
-    --jh-text-muted: #7d5f6c;
-    --jh-accent: #b82a66;
+    --jh-text-muted: #654d57;
+    --jh-accent: #9c2457;
     --jh-accent-rgb: 184, 42, 102;
     --jh-button: #c93673;
     --jh-button-hover: #d84481;
 }
 html[data-jh-scheme="lavender"] {
+    --jh-glow-b: 100, 140, 255;
+    --jh-glow-c: 240, 130, 210;
     --jh-bg: #f3f1fb;
     --jh-bg-rgb: 243, 241, 251;
     --jh-surface-sunken: #e5e0f4;
@@ -280,8 +361,8 @@ html[data-jh-scheme="lavender"] {
     --jh-text: #1a1433;
     --jh-text-rgb: 26, 20, 51;
     --jh-text-body: #2d2648;
-    --jh-text-muted: #66607f;
-    --jh-accent: #5f3dd6;
+    --jh-text-muted: #555069;
+    --jh-accent: #5738c5;
     --jh-accent-rgb: 95, 61, 214;
     --jh-button: #6a46e0;
     --jh-button-hover: #7754ec;
@@ -310,8 +391,22 @@ html.jh-scheme-fallback *::after {
 
 html { background-color: var(--jh-bg); } /* スクロールの引っ張り (オーバースクロール) 部分も同じ色に */
 
+/* 背後の光: ガラスが屈折させ、カードが透かす色。JS のエンジンが読み取れるよう、
+   疑似要素ではなく実際の要素 (base.html の .jh-ambient) に、px / % のグラデーションだけで描く */
+.jh-ambient {
+    position: fixed;
+    inset: 0;
+    height: 100lvh;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(max(70vw, 420px) max(56vw, 480px) at 8% -6%, rgba(var(--jh-accent-rgb), var(--jh-glow-alpha)), rgba(var(--jh-accent-rgb), 0) 100%),
+        radial-gradient(max(62vw, 360px) max(60vw, 460px) at 98% 24%, rgba(var(--jh-glow-b), var(--jh-glow-alpha)), rgba(var(--jh-glow-b), 0) 100%),
+        radial-gradient(max(78vw, 460px) max(54vw, 440px) at 30% 108%, rgba(var(--jh-glow-c), calc(var(--jh-glow-alpha) * 0.8)), rgba(var(--jh-glow-c), 0) 100%);
+}
+
 body {
-    background-color: var(--jh-bg);
+    background-color: transparent; /* 背景色は html に置き、.jh-ambient を見せる */
     color: var(--jh-text);
     font-family: var(--jh-font-text);
     -webkit-font-smoothing: antialiased;
@@ -391,11 +486,11 @@ code, kbd, pre, samp { font-family: var(--jh-font-mono); }
 
 /* 「詳しく見る ›」形式のテキストリンク */
 .jh-link {
-    color: var(--jh-accent);
+    color: var(--jh-accent-text);
     text-decoration: none;
     font-size: 17px;
 }
-.jh-link:hover { text-decoration: underline; color: var(--jh-accent); }
+.jh-link:hover { text-decoration: underline; color: var(--jh-accent-text); }
 .jh-link::after { content: " ›"; }
 
 /* 和文は字間を詰めない */
@@ -403,113 +498,55 @@ html[lang="ja"] body { letter-spacing: 0; }
 
 /* =========================================
    Global Header (jh-globalnav)
+   ページの上に浮く 1 枚のガラス。リンクの列 (.jh-globalnav-list) は選択中のレンズが滑る
+   セグメント (data-glass="segmented") で、描画は static/js/liquid-glass.js が受け持つ。
    ========================================= */
 .jh-globalnav {
+    /* 下を長い文章が流れるので、ボタンより色とぼかしを強くして文字を読めるようにする */
+    --gc-tint: rgb(var(--jh-glass-rgb));
+    --gc-tint-amount: 50%;
+    --gc-blur: 9px;
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 48px;
-    background: var(--jh-nav-bg);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    top: var(--jh-nav-top);
+    left: 50%;
+    width: min(1180px, calc(100vw - 24px));
+    height: var(--jh-nav-bar);
+    margin: 0;
+    padding: 0 8px 0 20px;
+    transform: translateX(-50%);
     z-index: 9999;
     display: flex;
     align-items: center;
-    border-bottom: 1px solid rgba(var(--jh-fg-rgb), 0.1);
-    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease;
+    gap: 12px;
 }
-
-.jh-globalnav.jh-globalnav-hidden {
-    transform: translateY(-100%);
-    opacity: 0;
+.jh-globalnav-list { flex: 0 1 auto; min-width: 0; margin: 0 auto !important; }
+.jh-globalnav-list > li { display: flex; }
+.jh-globalnav .jh-globalnav-list a.jh-globalnav-tab {
+    min-height: 36px;
+    padding: 0 15px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
 }
-
-/* =========================================
-   Condensed Glass Nav (shown on scroll)
-   Native CSS backdrop-filter, tuned to the same
-   frosted-glass tone as the LiquidGlass preset
-   ({ blurAmount: 0.25 } ≈ heavy blur, dark tint)
-   from liquidglass_reference.md. This nav floats
-   over the real, live page as it scrolls, and
-   only backdrop-filter blurs what's actually
-   behind it in real time — LiquidGlass instead
-   samples a fixed sibling snapshot, which looked
-   visually disconnected from the real page here.
-   ========================================= */
-.jh-glass-navbar {
-    position: fixed;
-    top: 12px;
-    left: 50%;
-    z-index: 10000;
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    padding: 8px 10px;
-    border-radius: 28px;
-    background: var(--jh-glass);
-    backdrop-filter: saturate(180%) blur(20px) brightness(0.85);
-    -webkit-backdrop-filter: saturate(180%) blur(20px) brightness(0.85);
-    border: 1px solid var(--jh-glass-border);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-    transform: translate(-50%, -16px);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.jh-glass-navbar.jh-glass-navbar-visible {
-    opacity: 1;
-    transform: translate(-50%, 0);
-    pointer-events: auto;
-}
-
-.jh-glass-navbar-link {
-    color: var(--jh-text);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    text-decoration: none;
-    opacity: 0.85;
-    padding: 8px 14px;
-    border-radius: 20px;
-    white-space: nowrap;
-    filter: drop-shadow(0px 0px 6px rgba(0, 0, 0, 0.5));
-    transition: opacity 0.2s ease, background 0.2s ease;
-}
-
-.jh-glass-navbar-link:hover {
-    opacity: 1;
-    background: rgba(var(--jh-fg-rgb), 0.1);
-}
-
-.jh-globalnav-list {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    list-style: none;
-    margin: 0 auto;
-    padding: 0;
-    max-width: 980px;
-    width: 100%;
-}
-
-.jh-globalnav-item {
-    margin: 0 1rem;
-}
+.jh-globalnav-item { margin: 0; }
 
 .jh-globalnav-link {
-    color: var(--jh-text);
-    font-size: 12px;
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    color: var(--gc-ink);
+    font-size: 13px;
+    font-weight: 500;
     text-decoration: none;
-    opacity: 0.8;
-    transition: opacity 0.2s ease;
 }
+.jh-globalnav-link:hover { color: var(--gc-ink); }
+.jh-globalnav .form-select { color: var(--gc-ink) !important; text-shadow: none; box-shadow: none; }
 
-.jh-globalnav-link:hover {
-    opacity: 1;
+@media (min-width: 735px) and (max-width: 1080px) {
+    .jh-globalnav { gap: 6px; padding-left: 14px; }
+    .jh-globalnav .jh-globalnav-list a.jh-globalnav-tab { padding: 0 9px; font-size: 12px; }
+    .jh-globalnav .jh-nav-action { width: 30px; height: 34px; font-size: 16px; }
+    .jh-globalnav-item.ms-auto { gap: 0 !important; }
+}
+@media (min-width: 735px) and (max-width: 900px) {
+    .jh-globalnav-lang { display: none; } /* 言語はフッターからも切り替えられる */
 }
 
 /* ── ユーザー画像 ── */
@@ -552,52 +589,52 @@ html[lang="ja"] body { letter-spacing: 0; }
 /* ── Logo ── */
 .jh-logo-link { display: inline-flex; align-items: center; }
 .je6hub-logo { display: block; width: auto; height: 20px; color: inherit; }
-.jh-glass-navbar .je6hub-logo { height: 16px; }
 
 /* =========================================
    Buttons
    ========================================= */
-.jh-btn {
+/* ボタンはどれもガラス。liquid-glass.js が data-glass="button" を付けると、WebGL のレンズになり、
+   押すとふくらみ、引っぱると伸びる。JS や WebGL2 がないときは下の CSS のガラスのまま残る。
+   色付きのボタンは --gc-tint (色) と --gc-tint-amount (濃さ) だけを変える。 */
+.jh-btn,
+.lounge-btn,
+.liquid-glass-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 8px;
+    min-height: 44px;
     padding: 12px 24px;
-    font-size: 17px;
-    font-weight: 400;
-    letter-spacing: -0.022em;
-    border-radius: 980px;
-    text-decoration: none;
-    transition: all 0.2s ease;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.25;
     border: none;
+    border-radius: 999px;
+    color: var(--gc-ink);
+    text-decoration: none;
     cursor: pointer;
+    background-color: color-mix(in srgb, var(--gc-tint) var(--gc-tint-amount), transparent);
+    -webkit-backdrop-filter: blur(8px) saturate(1.6);
+    backdrop-filter: blur(8px) saturate(1.6);
+    box-shadow: var(--gc-rim), var(--gc-shadow);
+    transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 }
+:is(.jh-btn, .lounge-btn, .liquid-glass-btn):hover { color: var(--gc-ink); --gc-tint-amount: 18%; }
+:is(.jh-btn, .lounge-btn, .liquid-glass-btn):disabled { opacity: 0.45; cursor: default; }
 
-.jh-btn-primary {
-    background-color: var(--jh-button);
+.jh-btn-primary, .jh-btn-accent, .lounge-btn--primary { --gc-tint: var(--jh-button); --gc-tint-amount: 92%; }
+.jh-btn:is(.jh-btn-primary, .jh-btn-accent), .lounge-btn.lounge-btn--primary { color: #fff; }
+.jh-btn:is(.jh-btn-primary, .jh-btn-accent):hover, .lounge-btn.lounge-btn--primary:hover { --gc-tint: var(--jh-button-hover); --gc-tint-amount: 92%; color: #fff; }
+/* 色付きの面では文字色を背景に合わせて変えない (常に白) */
+html :is(.jh-btn-primary, .jh-btn-accent, .lounge-btn--primary)[data-glass] {
+    --gc-ink: #fff;
+    --gc-halo: transparent;
     color: #fff;
+    text-shadow: none;
 }
-.jh-btn-primary:hover {
-    background-color: var(--jh-button-hover);
-    color: #fff;
-}
-
-.jh-btn-accent {
-    background-color: var(--jh-accent);
-    color: #fff;
-}
-.jh-btn-accent:hover {
-    background-color: #1a7fd9;
-}
-
-.jh-btn-outline {
-    background-color: transparent;
-    color: var(--jh-accent);
-    border: 1px solid var(--jh-accent);
-}
-.jh-btn-outline:hover {
-    background-color: var(--jh-accent);
-    color: #fff;
-}
+/* 写真の上のボタン (各ページのヒーロー) */
+.liquid-glass-btn { --gc-tint: #fff; --gc-tint-amount: 10%; --gc-blur: 1px; --gc-ink: #fff; --gc-halo: rgba(0, 0, 0, 0.35); position: relative; z-index: 2; padding: 14px 28px; }
 
 /* =========================================
    Bento Grid (jh-bento)
@@ -612,7 +649,8 @@ html[lang="ja"] body { letter-spacing: 0; }
 }
 
 .jh-bento-card {
-    background: var(--jh-card-bg);
+    background: var(--jh-panel);
+    box-shadow: var(--jh-panel-rim);
     border-radius: 32px;
     padding: 40px;
     display: flex;
@@ -639,9 +677,10 @@ html[lang="ja"] body { letter-spacing: 0; }
    Glass Card (For Forms / Content)
    ========================================= */
 .jh-glass-panel {
-    background: var(--jh-card-bg);
+    background: var(--jh-panel);
+    box-shadow: var(--jh-panel-rim);
     border: none;
-    border-radius: 28px;
+    border-radius: 32px;
     padding: 40px;
 }
 
@@ -668,11 +707,11 @@ html[lang="ja"] body { letter-spacing: 0; }
 /* Form Elements */
 .jh-input {
     width: 100%;
-    background: var(--jh-bg);
-    border: 1px solid var(--jh-line);
+    background: var(--jh-field);
+    border: 1px solid rgba(var(--jh-fg-rgb), 0.12);
     color: var(--jh-text);
-    padding: 16px;
-    border-radius: 12px;
+    padding: 14px 18px;
+    border-radius: 18px;
     font-size: 17px;
     transition: all 0.2s ease;
 }
@@ -689,170 +728,48 @@ html[lang="ja"] body { letter-spacing: 0; }
     margin-bottom: 8px;
 }
 
-/* LiquidGlass Button — matches official site pattern */
-.liquid-glass-btn {
-    /* Glass elements get a <canvas> injected as first child */
-}
-
+/* ヒーローのガラス: 背後の写真を屈折させる */
 .liquid-glass-btn .label {
-    position: relative;
-    z-index: 2;
-    pointer-events: none;
     display: flex;
     align-items: center;
     gap: 8px;
-    filter: drop-shadow(0px 0px 6px #000000);
-    color: #fff;
+    pointer-events: none;
 }
-
-/* ── 読み込み中のガラス ──
-   WebGL のガラスは、ライブラリの読み込み・フォント埋め込み・背景のキャプチャが終わるまで
-   描かれない。その間も同じ形に見えるよう、CSS のすりガラスを先に出しておき、
-   準備ができたら (.liquid-glass-ready) WebGL の canvas とクロスフェードする。
-   WebGL が使えないとき (.liquid-glass-fallback) は CSS のガラスのまま残る。 */
-.liquid-glass-root > .liquid-glass-btn,
-.liquid-glass-root > .liquid-glass-panel {
-    /* WebGL 側の brightness: -0.15 前後に合わせて、少し暗めのすりガラスにする */
-    background-color: rgba(255, 255, 255, 0.05);
-    -webkit-backdrop-filter: blur(8px) saturate(1.4) brightness(0.8);
-    backdrop-filter: blur(8px) saturate(1.4) brightness(0.8);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.35),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-        0 4px 14px rgba(0, 0, 0, 0.28);
-    transition:
-        background-color 0.5s ease,
-        box-shadow 0.5s ease,
-        -webkit-backdrop-filter 0.5s ease,
-        backdrop-filter 0.5s ease;
-}
-.liquid-glass-root > .liquid-glass-btn { border-radius: 28px; }
-.liquid-glass-root > .liquid-glass-panel { border-radius: 40px; }
-.liquid-glass-ready > .liquid-glass-btn,
-.liquid-glass-ready > .liquid-glass-panel {
-    background-color: rgba(255, 255, 255, 0);
-    -webkit-backdrop-filter: blur(0px) saturate(1) brightness(1);
-    backdrop-filter: blur(0px) saturate(1) brightness(1);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0),
-        inset 0 0 0 1px rgba(255, 255, 255, 0),
-        0 4px 14px rgba(0, 0, 0, 0);
-}
-.liquid-glass-btn > canvas,
-.liquid-glass-panel > canvas {
-    opacity: 0;
-    transition: opacity 0.5s ease;
-}
-.liquid-glass-ready > .liquid-glass-btn > canvas,
-.liquid-glass-ready > .liquid-glass-panel > canvas { opacity: 1; }
-@media (prefers-reduced-motion: reduce) {
-    .liquid-glass-root > .liquid-glass-btn,
-    .liquid-glass-root > .liquid-glass-panel,
-    .liquid-glass-btn > canvas,
-    .liquid-glass-panel > canvas { transition-duration: 0.01s; }
-}
-
-/* ── Glass motion (static/js/glass-motion.js) ──
-   ばねで動くガラスボタン。transform と CSS 変数は JS が毎フレーム書き換える。
-   ::after はポインタを追う光、::before は押した位置から広がる波紋。
-   どちらも border-radius: inherit の内側だけに描くので、WebGL の影 (canvas) は切らない。 */
-@property --jh-ripple-r {
-    syntax: '<length>';
-    inherits: false;
-    initial-value: 0px;
-}
-.jh-glass-motion {
-    --jh-glass-shine-rgb: 255, 255, 255;
-    --jh-glass-shine-blend: plus-lighter;
+.liquid-glass-panel {
+    --gc-tint: #fff;
+    --gc-tint-amount: 10%;
+    --gc-blur: 6px;
+    --gc-ink: #fff;
+    --gc-halo: rgba(0, 0, 0, 0.35);
+    --gc-radius: 40px;
     position: relative;
-    isolation: isolate;
-    border-radius: 999px;
-    transform-origin: 50% 50%;
-    will-change: transform;
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-    -webkit-user-select: none;
-    user-select: none;
+    z-index: 2;
 }
-.jh-glass-motion::after,
-.jh-glass-motion::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: inherit;
-    pointer-events: none;
-}
-.jh-glass-motion::after {
-    background:
-        radial-gradient(circle at var(--jh-glass-x, 50%) var(--jh-glass-y, 20%),
-            rgba(var(--jh-glass-shine-rgb), 0.42) 0%,
-            rgba(var(--jh-glass-shine-rgb), 0.12) 32%,
-            transparent 62%);
-    mix-blend-mode: var(--jh-glass-shine-blend);
-    opacity: var(--jh-glass-glow, 0);
-}
-.jh-glass-motion::before {
-    opacity: 0;
-    background: radial-gradient(circle at var(--jh-ripple-x, 50%) var(--jh-ripple-y, 50%),
-        transparent calc(var(--jh-ripple-r) - 18px),
-        rgba(var(--jh-glass-shine-rgb), 0.5) calc(var(--jh-ripple-r) - 6px),
-        transparent var(--jh-ripple-r));
-    mix-blend-mode: var(--jh-glass-shine-blend);
-}
-.jh-glass-motion.jh-glass-rippling::before {
-    animation: jh-glass-ripple 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-@keyframes jh-glass-ripple {
-    from { --jh-ripple-r: 0px; opacity: 1; }
-    to { --jh-ripple-r: 220px; opacity: 0; }
-}
-.jh-glass-motion .label,
-.jh-glass-motion > :not(canvas) { position: relative; z-index: 2; }
-.liquid-glass-btn.jh-glass-motion:focus-visible,
-.lounge-btn--glass.jh-glass-motion:focus-visible {
-    outline: 2px solid rgba(255, 255, 255, 0.9);
-    outline-offset: 4px;
-}
-/* 画面の色に乗るガラス (ラウンジのボタン・縮小ナビ): 明るいスキームでは白い光が見えないので、アクセント色で照らす */
-html:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-scheme="mint"],
-        [data-jh-scheme="sand"], [data-jh-scheme="blossom"], [data-jh-scheme="lavender"])
-    :is(.lounge-btn--glass, .jh-glass-navbar-link).jh-glass-motion {
-    --jh-glass-shine-rgb: var(--jh-accent-rgb);
-    --jh-glass-shine-blend: normal;
-}
-html:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-scheme="mint"],
-        [data-jh-scheme="sand"], [data-jh-scheme="blossom"], [data-jh-scheme="lavender"])
-    .lounge-btn--glass.jh-glass-motion:focus-visible {
-    outline-color: var(--jh-accent);
-}
-/* JS が transform を受け持つので、CSS の :active 縮小は重ねない */
-.lounge-btn--glass.jh-glass-motion { transition: background 0.2s ease, border-color 0.2s ease; }
-.lounge-btn--glass.jh-glass-motion:active { transform: none; }
 
-/* 縮小ナビのしずく: ホバー中のリンクの下へ滑っていくガラス */
-.jh-glass-navbar-drop {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    height: 32px;
-    width: 0;
-    border-radius: 999px;
-    background: rgba(var(--jh-fg-rgb), 0.12);
-    border: 1px solid rgba(var(--jh-fg-rgb), 0.14);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(0, 0, 0, 0.18);
-    pointer-events: none;
-    opacity: 0;
-    transform: translate(0, -50%);
-    transform-origin: 50% 50%;
-    will-change: transform, width;
+/* ── glass-controls (static/vendor) の上書き ── */
+/* WebGL2 がないブラウザ (.gc-plain) と、透明度を下げる設定では、スキームの面の色を濃く敷いて読みやすさを保つ */
+:root.gc-plain { --gc-tint-amount: 14%; --gc-blur: 14px; }
+html.gc-plain:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-scheme="mint"],
+        [data-jh-scheme="sand"], [data-jh-scheme="blossom"], [data-jh-scheme="lavender"]) { --gc-tint-amount: 62%; }
+.gc-plain .jh-globalnav { --gc-tint-amount: 66%; --gc-blur: 24px; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    :root,
+    html[data-jh-scheme] {
+        --jh-panel: var(--jh-card-bg);
+        --jh-panel-hover: var(--jh-card-bg-2);
+        --jh-float: var(--jh-card-bg);
+        --jh-field: var(--jh-bg);
+        --jh-glow-alpha: 0;
+        --gc-tint: var(--jh-card-bg-2);
+        --gc-tint-amount: 96%;
+    }
+    .jh-globalnav { --gc-tint-amount: 96%; }
+    .liquid-glass-btn, .liquid-glass-panel { --gc-tint: #1c1c1e; --gc-tint-amount: 90%; }
 }
-.jh-glass-navbar--drop .jh-glass-navbar-link:hover { background: none; }
-
-@media (prefers-reduced-motion: reduce) {
-    .jh-glass-motion { will-change: auto; }
-    .jh-glass-motion.jh-glass-rippling::before { animation: none; }
-}
+/* スキームの文字色を使う。背後が暗い写真のときだけ、エンジンが data-glass-light を付けて白くする */
+[data-glass="segmented"] > :is(a, button), [data-glass="segmented"] > li > :is(a, button) { font-family: inherit !important; }
+[data-glass="switch"] { font-family: inherit; --gc-pill: #fff; }
+.jh-globalnav .material-symbols-outlined, .jh-globalnav i { text-shadow: none; }
 
 /* ── Mobile menu (スマートフォン用ヘッダー) ──
    734px 以下ではナビ項目を並べきれないため、ロゴ + アカウント + メニューボタンだけを
@@ -860,6 +777,7 @@ html:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-scheme="mi
 .jh-globalnav-mobile-actions,
 .jh-mobile-menu { display: none; }
 
+.jh-globalnav .jh-nav-icon-btn { color: var(--gc-ink); }
 .jh-nav-icon-btn {
     display: inline-flex;
     align-items: center;
@@ -896,31 +814,26 @@ html:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-scheme="mi
 }
 
 @media (max-width: 734px) {
-    .jh-globalnav-list {
-        justify-content: space-between;
-        padding: 0 4px 0 16px;
-    }
-    .jh-globalnav-item { margin: 0; }
-    .jh-globalnav-item:not(:first-child):not(.jh-globalnav-mobile-actions) { display: none !important; }
+    .jh-globalnav { justify-content: space-between; padding: 0 6px 0 18px; }
+    .jh-globalnav-list, .jh-globalnav-item.ms-auto { display: none !important; }
     .jh-globalnav-mobile-actions { display: flex; align-items: center; }
-
-    /* スマートフォンではスクロールしてもヘッダーを隠さず、横長のガラスナビは使わない */
-    .jh-glass-navbar { display: none; }
-    .jh-globalnav.jh-globalnav-hidden { transform: none; opacity: 1; }
 
     .jh-mobile-menu:not([hidden]) {
         position: fixed;
-        inset: 48px 0 0;
+        inset: var(--jh-nav-h) 12px auto;
+        max-height: calc(100dvh - var(--jh-nav-h) - 12px);
         z-index: 9998;
         display: flex;
         flex-direction: column;
-        gap: 32px;
-        padding: 24px 32px calc(32px + env(safe-area-inset-bottom));
+        gap: 20px;
+        padding: 22px 26px 18px;
+        border-radius: 32px;
         overflow-y: auto;
         overscroll-behavior: contain;
-        background: rgba(0, 0, 0, 0.92);
-        backdrop-filter: saturate(180%) blur(20px);
-        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        background: var(--jh-float);
+        -webkit-backdrop-filter: var(--jh-frost);
+        backdrop-filter: var(--jh-frost);
+        box-shadow: var(--jh-float-rim);
         animation: jh-menu-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     .jh-mobile-menu-list { list-style: none; margin: 0; padding: 0; }
@@ -993,21 +906,22 @@ html:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-scheme="mi
     display: inline-flex;
     align-self: flex-start;
     padding: 2px;
-    border-radius: 9px;
-    background: var(--jh-card-bg-2);
+    border-radius: 999px;
+    background: var(--jh-field);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
 }
 .blog-segmented label { position: relative; cursor: pointer; }
 .blog-segmented input { position: absolute; opacity: 0; pointer-events: none; }
 .blog-segmented span {
     display: block;
     padding: 6px 16px;
-    border-radius: 7px;
+    border-radius: 999px;
     font-size: 14px;
     font-weight: 500;
     color: var(--jh-text-muted);
     transition: background-color 0.2s ease, color 0.2s ease;
 }
-.blog-segmented input:checked + span { background: #636366; color: #fff; }
+.blog-segmented input:checked + span { background: var(--gc-pill); color: var(--gc-pill-ink); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22); }
 .blog-segmented input:focus-visible + span { outline: 2px solid var(--jh-accent); }
 
 /* ヘッダーのダッシュボードアイコン */
@@ -1028,22 +942,10 @@ html:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-scheme="mi
 .jh-settings-names { min-width: 0; }
 .jh-settings-name { margin: 0; font-size: 24px; font-weight: 600; color: var(--jh-text); overflow-wrap: anywhere; }
 .jh-settings-handle { margin: 0; font-size: 15px; color: var(--jh-text-muted); }
-.jh-settings-tabs {
-    display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 24px;
-    border-radius: 999px; background: var(--jh-card-bg);
-}
-.jh-settings-tab {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 9px 18px; border-radius: 999px;
-    font-size: 15px; font-weight: 500; text-decoration: none;
-    color: var(--jh-text-muted);
-    transition: background 0.2s ease, color 0.2s ease;
-}
-.jh-settings-tab:hover { color: var(--jh-text); }
-.jh-settings-tab[aria-current="page"] { background: var(--jh-card-bg-3); color: var(--jh-text); }
+.jh-settings-tabs { display: inline-block; padding: 4px; margin-bottom: 24px; }
 
 /* ── @メンション (本文中のリンクと入力補完) ── */
-.jh-mention { color: var(--jh-accent); font-weight: 500; text-decoration: none; }
+.jh-mention { color: var(--jh-accent-text); font-weight: 500; text-decoration: none; }
 .jh-mention:hover { text-decoration: underline; }
 .msg-bubble-self .jh-mention { color: inherit; text-decoration: underline; }
 .jh-mention-menu {
@@ -1055,10 +957,10 @@ html:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-scheme="mi
     max-height: 264px;
     overflow-y: auto;
     border-radius: 14px;
-    background: rgba(var(--jh-glass-rgb), 0.96);
-    box-shadow: 0 0 0 1px var(--jh-glass-border), 0 18px 40px -12px rgba(0, 0, 0, 0.7);
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
+    background: var(--jh-float);
+    -webkit-backdrop-filter: var(--jh-frost);
+    backdrop-filter: var(--jh-frost);
+    box-shadow: var(--jh-float-rim);
 }
 .jh-mention-menu li {
     display: flex;
@@ -1100,12 +1002,12 @@ html:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-scheme="mi
     flex-direction: column;
     width: 380px;
     max-height: min(560px, calc(100vh - var(--jh-notif-top, 52px) - 16px));
-    border: 1px solid var(--jh-glass-border);
-    border-radius: 16px;
-    background: rgba(var(--jh-glass-rgb), 0.94);
-    -webkit-backdrop-filter: saturate(180%) blur(24px);
-    backdrop-filter: saturate(180%) blur(24px);
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+    border: none;
+    border-radius: 26px;
+    background: var(--jh-float);
+    -webkit-backdrop-filter: var(--jh-frost);
+    backdrop-filter: var(--jh-frost);
+    box-shadow: var(--jh-float-rim);
     color: var(--jh-text);
     overflow: hidden;
     animation: jh-menu-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -1119,7 +1021,7 @@ html:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-scheme="mi
     border-bottom: 1px solid var(--jh-card-border);
 }
 .jh-notif-title { margin: 0; font-size: 17px; font-weight: 600; color: var(--jh-text); }
-.jh-notif-all { font-size: 13px; color: var(--jh-accent); text-decoration: none; }
+.jh-notif-all { font-size: 13px; color: var(--jh-accent-text); text-decoration: none; }
 .jh-notif-all:hover { text-decoration: underline; }
 .jh-notif-list { margin: 0; padding: 6px; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
 .jh-notif-link {
@@ -1186,25 +1088,21 @@ html:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-scheme="mi
 /* 通知の一覧ページ */
 .jh-notif-page { max-width: 640px; margin: 0 auto; text-align: left; }
 .jh-notif-page-title { margin: 0 0 16px; font-size: 32px; font-weight: 600; color: var(--jh-text); }
-.jh-notif-page .jh-notif-list { padding: 6px; border-radius: 18px; background: var(--jh-card-bg); }
+.jh-notif-page .jh-notif-list { padding: 6px; border-radius: 18px; background: var(--jh-panel); box-shadow: var(--jh-panel-rim); }
 .jh-notif-page-foot { margin-top: 16px; font-size: 13px; }
-.jh-notif-page-foot a { color: var(--jh-accent); }
+.jh-notif-page-foot a { color: var(--jh-accent-text); }
 
 /* スマートフォン: ヘッダーの下に画面いっぱいの一覧として出す (指で押しやすい大きさ) */
 @media (max-width: 734px) {
     .jh-nav-icon-btn .jh-notif-badge { top: 5px; right: 3px; }
     .jh-notif-panel {
-        top: 48px;
-        right: 0;
-        left: 0;
-        bottom: 0;
+        top: var(--jh-nav-h);
+        right: 12px;
+        left: 12px;
+        bottom: 12px;
         width: auto;
         max-height: none;
-        border: none;
-        border-top: 1px solid var(--jh-card-border);
-        border-radius: 0;
-        background: var(--jh-bg);
-        box-shadow: none;
+        border-radius: 32px;
     }
     .jh-notif-head { padding: 16px 20px 12px; }
     .jh-notif-title { font-size: 21px; }
@@ -1246,3 +1144,8 @@ html:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-scheme="mi
     margin: 0;
 }
 .jh-nav-icon-btn[data-nav-account] > .jh-admin-badge { right: 6px; bottom: 7px; }
+
+/* 全面の写真で始まるページ: 写真をヘッダーのガラスの後ろまで敷き、屈折して見えるようにする */
+.jh-under-nav { margin-top: calc(-1 * var(--jh-nav-h)); }
+.jh-footer-lang { padding: 0; border: none; background: transparent; color: var(--jh-text-muted); font-size: 12px; cursor: pointer; }
+.jh-footer-lang option { color: #000; }
