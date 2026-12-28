@@ -1799,6 +1799,10 @@ msgstr ""
 msgid "Admin"
 msgstr ""
 
+#: templates/base.html
+msgid "管理者ダッシュボード"
+msgstr "Admin dashboard"
+
 msgid "メニュー"
 msgstr "Menu"
 

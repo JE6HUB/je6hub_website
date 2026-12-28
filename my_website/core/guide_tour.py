@@ -67,14 +67,14 @@ def chapters():
                 },
                 {
                     'page': home_page, 'menu': 'closed', 'auth': 'user',
-                    'target': ['#jh-globalnav .jh-globalnav-item.ms-auto [data-nav-account]',
+                    'target': ['#jh-globalnav .jh-globalnav-actions [data-nav-account]',
                                '.jh-globalnav-mobile-actions [data-nav-account]'],
                     'title': _('あなたのアカウント'),
                     'body': _('アイコンを押すと、あなたのプロフィールカードが開きます。プロフィールや設定もここから変更できます。'),
                 },
                 {
                     'page': home_page, 'menu': 'closed', 'auth': 'guest',
-                    'target': ['#jh-globalnav .jh-globalnav-item.ms-auto a[href="%s"]' % login_url,
+                    'target': ['#jh-globalnav .jh-globalnav-actions a[href="%s"]' % login_url,
                                '.jh-globalnav-mobile-actions [data-nav-account]'],
                     'title': _('サインイン'),
                     'body': _('記事を書いたり、いいねやコメントをしたりするには、ここからサインインします。アカウントの作成も無料です。'),
@@ -240,7 +240,7 @@ def chapters():
                 },
                 {
                     'auth': 'guest', 'menu': 'closed', 'scroll_top': True,
-                    'target': ['#jh-globalnav .jh-globalnav-item.ms-auto a[href="%s"]' % login_url,
+                    'target': ['#jh-globalnav .jh-globalnav-actions a[href="%s"]' % login_url,
                                '.jh-globalnav-mobile-actions [data-nav-account]'],
                     'action': 'click', 'navigates': True,
                     'title': _('まずはサインイン'),

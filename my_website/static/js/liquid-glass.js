@@ -31,6 +31,21 @@
     };
     window.jhGlass = { scan };
 
+    // ボタングループの言葉 (.jh-glass-word) は指すとのびる。のびる先の幅を測っておき、
+    // のびて位置がずれた隣のグループは、動き終わったあとに背後の景色を読み直させる
+    const measureWords = () => document.querySelectorAll('.jh-glass-word:not(.is-open)').forEach((word) => {
+        const width = word.firstElementChild.offsetWidth;
+        if (width) word.style.setProperty('--jh-word-w', `${width}px`);
+    });
+    measureWords();
+    document.fonts?.ready.then(measureWords);
+    window.addEventListener('resize', measureWords, { passive: true });
+    document.addEventListener('transitionend', (event) => {
+        if (event.propertyName !== 'width' || !event.target.classList.contains('jh-glass-word')) return;
+        // エンジンはガラスの class が変わると描き直す
+        document.querySelectorAll('.jh-globalnav .jh-glass-group').forEach((group) => group.classList.toggle('is-moved'));
+    });
+
     mark(document);
     import(engineUrl).then((engine) => {
         init = engine.init;

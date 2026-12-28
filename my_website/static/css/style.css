@@ -86,7 +86,7 @@
     --jh-glow-alpha: 0.26;
     /* ヘッダーのガラス: 上の余白 + 高さ。--jh-nav-h は内容を下げる量 */
     --jh-nav-top: 10px;
-    --jh-nav-bar: 52px;
+    --jh-nav-bar: 44px;
     --jh-nav-h: calc(var(--jh-nav-top) + var(--jh-nav-bar) + 10px);
 
     /* WebGL のガラス (static/vendor/glass-controls) の色 */
@@ -498,55 +498,114 @@ html[lang="ja"] body { letter-spacing: 0; }
 
 /* =========================================
    Global Header (jh-globalnav)
-   ページの上に浮く 1 枚のガラス。リンクの列 (.jh-globalnav-list) は選択中のレンズが滑る
-   セグメント (data-glass="segmented") で、描画は static/js/liquid-glass.js が受け持つ。
+   ページの上に浮くボタングループ。ヘッダー自体は並べるだけで、ガラスは .jh-glass-group が持つ。
    ========================================= */
 .jh-globalnav {
-    /* 下を長い文章が流れるので、ボタンより色とぼかしを強くして文字を読めるようにする */
-    --gc-tint: rgb(var(--jh-glass-rgb));
-    --gc-tint-amount: 50%;
-    --gc-blur: 9px;
     position: fixed;
     top: var(--jh-nav-top);
     left: 50%;
     width: min(1180px, calc(100vw - 24px));
     height: var(--jh-nav-bar);
     margin: 0;
-    padding: 0 8px 0 20px;
     transform: translateX(-50%);
     z-index: 9999;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
+    pointer-events: none; /* ガラスの間からは下のページを押せる */
 }
-.jh-globalnav-list { flex: 0 1 auto; min-width: 0; margin: 0 auto !important; }
-.jh-globalnav-list > li { display: flex; }
-.jh-globalnav .jh-globalnav-list a.jh-globalnav-tab {
-    min-height: 36px;
-    padding: 0 15px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 500;
-}
-.jh-globalnav-item { margin: 0; }
+.jh-globalnav-actions,
+.jh-globalnav-mobile-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.jh-globalnav-mobile-actions { display: none; }
 
-.jh-globalnav-link {
-    color: var(--gc-ink);
-    font-size: 13px;
-    font-weight: 500;
-    text-decoration: none;
+/* ── ボタングループ ──
+   関係のあるボタンを 1 枚のガラスにまとめる。中のボタンは自分のガラスを持たず、
+   どれかを指すとグループ全体がふくらむ (data-glass="button" が描く)。 */
+.jh-glass-group {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: 0;
+    min-width: 0;
+    min-height: 0;
+    height: var(--jh-nav-bar);
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    font-family: inherit;
+    white-space: nowrap;
+    pointer-events: auto;
 }
-.jh-globalnav-link:hover { color: var(--gc-ink); }
-.jh-globalnav .form-select { color: var(--gc-ink) !important; text-shadow: none; box-shadow: none; }
+/* 下を長い文章が流れるので、ボタンより色とぼかしを強くして文字を読めるようにする */
+.jh-globalnav .jh-glass-group {
+    --gc-tint: rgb(var(--jh-glass-rgb));
+    --gc-tint-amount: 50%;
+    --gc-blur: 9px;
+}
+.jh-glass-group > li { display: flex; height: 100%; }
+.jh-glass-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-width: calc(var(--jh-nav-bar) - 8px);
+    margin: 0;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background: none;
+    color: var(--gc-ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+.jh-glass-item:hover { color: var(--gc-ink); }
+.jh-glass-item:focus-visible { outline: none; box-shadow: var(--gc-focus-in); }
+/* 今いるページ。エンジンは選択中の文字の色を変えないので、下の写真に左右されない面を敷く */
+.jh-glass-item[aria-current="page"] { background: color-mix(in srgb, var(--gc-pill) 72%, transparent); color: var(--gc-pill-ink); text-shadow: none; }
+select.jh-glass-item { appearance: none; text-align: center; text-align-last: center; text-shadow: none; }
+select.jh-glass-item option { color: #000; }
+
+/* アイコンのボタン。言葉 (.jh-glass-word) は指したときだけ横に出て、ガラスがその分のびる。
+   --jh-word-w は言葉の実際の幅 (liquid-glass.js が測る) */
+.jh-glass-item:has(> .jh-glass-icon) { padding: 0; }
+.jh-glass-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: calc(var(--jh-nav-bar) - 8px);
+    height: 100%;
+    font-size: 16px;
+}
+.jh-glass-word { width: 0; overflow: hidden; opacity: 0; transition: width 0.32s ease-in-out, opacity 0.24s ease; }
+.jh-glass-word > span { display: block; width: max-content; max-width: 12em; padding: 0 14px 0 2px; overflow: hidden; text-overflow: ellipsis; }
+.jh-glass-word.is-open { width: auto; opacity: 1; }
+@media (hover: hover) and (min-width: 1200px) {
+    .jh-glass-item:hover > .jh-glass-word { width: var(--jh-word-w, auto); opacity: 1; }
+}
+@media (min-width: 1200px) {
+    .jh-glass-item:focus-visible > .jh-glass-word { width: var(--jh-word-w, auto); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .jh-glass-word { transition: none; } }
 
 @media (min-width: 735px) and (max-width: 1080px) {
-    .jh-globalnav { gap: 6px; padding-left: 14px; }
-    .jh-globalnav .jh-globalnav-list a.jh-globalnav-tab { padding: 0 9px; font-size: 12px; }
-    .jh-globalnav .jh-nav-action { width: 30px; height: 34px; font-size: 16px; }
-    .jh-globalnav-item.ms-auto { gap: 0 !important; }
-}
-@media (min-width: 735px) and (max-width: 900px) {
+    .jh-globalnav, .jh-globalnav-actions { gap: 5px; }
+    .jh-globalnav-list .jh-glass-item { padding: 0 8px; font-size: 12px; }
+    .jh-globalnav .jh-logo-link { padding: 0 8px; }
+    .jh-globalnav-actions .jh-glass-item:has(> .jh-glass-icon) { min-width: 0; }
+    .jh-globalnav-actions .jh-glass-icon { width: 30px; }
     .jh-globalnav-lang { display: none; } /* 言語はフッターからも切り替えられる */
+    .jh-glass-word.is-open { display: none; }
+}
+
+@media (max-width: 360px) {
+    .jh-globalnav, .jh-globalnav-mobile-actions { gap: 5px; }
+    .jh-globalnav .jh-logo-link { padding: 0 7px; }
 }
 
 /* ── ユーザー画像 ── */
@@ -561,33 +620,14 @@ html[lang="ja"] body { letter-spacing: 0; }
 /* ヘッダーのアカウントアイコン */
 .jh-nav-avatar {
     display: inline-block;
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
     object-fit: cover;
     vertical-align: middle;
 }
 
-/* ヘッダー右側のアイコン (アカウント・ダッシュボード・設定・サインアウト)。
-   文字リンクと同じ 12px だと小さすぎるため、押しやすい大きさの枠に入れる */
-.jh-nav-action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: none;
-    font-size: 18px;
-    cursor: pointer;
-    transition: opacity 0.2s ease, background 0.2s ease;
-}
-.jh-nav-action:hover { background: rgba(var(--jh-fg-rgb), 0.1); }
-
 /* ── Logo ── */
-.jh-logo-link { display: inline-flex; align-items: center; }
 .je6hub-logo { display: block; width: auto; height: 20px; color: inherit; }
 
 /* =========================================
@@ -751,7 +791,7 @@ html :is(.jh-btn-primary, .jh-btn-accent, .lounge-btn--primary)[data-glass] {
 :root.gc-plain { --gc-tint-amount: 14%; --gc-blur: 14px; }
 html.gc-plain:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-scheme="mint"],
         [data-jh-scheme="sand"], [data-jh-scheme="blossom"], [data-jh-scheme="lavender"]) { --gc-tint-amount: 62%; }
-.gc-plain .jh-globalnav { --gc-tint-amount: 66%; --gc-blur: 24px; }
+.gc-plain .jh-globalnav .jh-glass-group { --gc-tint-amount: 66%; --gc-blur: 24px; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
     :root,
     html[data-jh-scheme] {
@@ -763,7 +803,7 @@ html.gc-plain:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-s
         --gc-tint: var(--jh-card-bg-2);
         --gc-tint-amount: 96%;
     }
-    .jh-globalnav { --gc-tint-amount: 96%; }
+    .jh-globalnav .jh-glass-group { --gc-tint: var(--jh-card-bg-2); --gc-tint-amount: 96%; }
     .liquid-glass-btn, .liquid-glass-panel { --gc-tint: #1c1c1e; --gc-tint-amount: 90%; }
 }
 /* スキームの文字色を使う。背後が暗い写真のときだけ、エンジンが data-glass-light を付けて白くする */
@@ -774,29 +814,11 @@ html.gc-plain:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-s
 /* ── Mobile menu (スマートフォン用ヘッダー) ──
    734px 以下ではナビ項目を並べきれないため、ロゴ + アカウント + メニューボタンだけを
    表示し、残りは全画面メニューにまとめる。 */
-.jh-globalnav-mobile-actions,
 .jh-mobile-menu { display: none; }
 
-.jh-globalnav .jh-nav-icon-btn { color: var(--gc-ink); }
-.jh-nav-icon-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--jh-text);
-    font-size: 19px;
-    cursor: pointer;
-}
-
-.jh-menu-btn { position: relative; opacity: 0.8; }
-.jh-menu-btn:hover { opacity: 1; }
 .jh-menu-btn-bar {
     position: absolute;
-    left: 13px;
+    left: calc(50% - 9px);
     width: 18px;
     height: 1.5px;
     border-radius: 1px;
@@ -814,9 +836,14 @@ html.gc-plain:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-s
 }
 
 @media (max-width: 734px) {
-    .jh-globalnav { justify-content: space-between; padding: 0 6px 0 18px; }
-    .jh-globalnav-list, .jh-globalnav-item.ms-auto { display: none !important; }
-    .jh-globalnav-mobile-actions { display: flex; align-items: center; }
+    :root { --jh-nav-bar: 48px; }
+    .jh-globalnav-list, .jh-globalnav-actions { display: none; }
+    .jh-globalnav-mobile-actions { display: flex; }
+    /* 指で押しやすいよう、ボタンは 44px にする */
+    .jh-glass-group { padding: 2px; }
+    .jh-globalnav-mobile-actions .jh-glass-item { min-width: 44px; }
+    .jh-glass-icon { width: 44px; font-size: 18px; }
+    .jh-glass-word { display: none; }
 
     .jh-mobile-menu:not([hidden]) {
         position: fixed;
@@ -925,10 +952,8 @@ html.gc-plain:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-s
 .blog-segmented input:focus-visible + span { outline: 2px solid var(--jh-accent); }
 
 /* ヘッダーのダッシュボードアイコン */
-.jh-dashboard-link { position: relative; }
-.jh-dashboard-badge { position: absolute; top: -2px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #ff453a; color: #fff; font-size: 10px; line-height: 16px; text-align: center; font-weight: 600; }
+.jh-dashboard-badge { position: absolute; top: 1px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #ff453a; color: #fff; font-size: 10px; line-height: 16px; text-align: center; font-weight: 600; }
 
-.jh-nav-icon-btn .jh-dashboard-badge { top: 4px; right: 2px; }
 
 /* ── プロフィール設定 / 個人設定の切り替え ── */
 .jh-settings-head { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 20px; text-align: left; }
@@ -991,8 +1016,6 @@ html.gc-plain:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-s
 .jh-mention-text span { color: var(--jh-text-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── 通知 (ヘッダーのベルのアイコンとドロップダウン) ── */
-.jh-notif-btn { position: relative; }
-.jh-nav-action .jh-notif-badge { top: 1px; right: -2px; }
 .jh-notif-panel {
     position: fixed;
     top: var(--jh-notif-top, 52px);
@@ -1094,7 +1117,6 @@ html.gc-plain:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-s
 
 /* スマートフォン: ヘッダーの下に画面いっぱいの一覧として出す (指で押しやすい大きさ) */
 @media (max-width: 734px) {
-    .jh-nav-icon-btn .jh-notif-badge { top: 5px; right: 3px; }
     .jh-notif-panel {
         top: var(--jh-nav-h);
         right: 12px;
@@ -1112,6 +1134,11 @@ html.gc-plain:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-s
     .jh-notif-message { font-size: 15px; }
     .jh-notif-avatar { width: 44px; height: 44px; }
     html.jh-notif-open, html.jh-notif-open body { overflow: hidden; }
+}
+
+@media (max-width: 360px) {
+    .jh-globalnav-mobile-actions .jh-glass-item { min-width: 38px; }
+    .jh-globalnav-mobile-actions .jh-glass-icon { width: 38px; }
 }
 
 /* ── 管理者バッジ (profiles の admin_badge タグ)。名前のすぐ後ろに、文字の大きさに合わせて付く ── */
@@ -1132,18 +1159,14 @@ html.gc-plain:is([data-jh-scheme="daylight"], [data-jh-scheme="sky"], [data-jh-s
 .pf-card-name .jh-admin-badge,
 .jh-settings-name .jh-admin-badge { width: 0.85em; height: 0.85em; vertical-align: -0.08em; }
 /* ヘッダーのアカウントアイコンでは、アイコンの右下に重ねる */
-.jh-nav-action[data-nav-account],
-.jh-nav-icon-btn[data-nav-account] { position: relative; }
-.jh-nav-action[data-nav-account] > .jh-admin-badge,
-.jh-nav-icon-btn[data-nav-account] > .jh-admin-badge {
+.jh-glass-icon > .jh-admin-badge {
     position: absolute;
-    right: -1px;
-    bottom: 0;
+    right: 2px;
+    bottom: 3px;
     width: 15px;
     height: 15px;
     margin: 0;
 }
-.jh-nav-icon-btn[data-nav-account] > .jh-admin-badge { right: 6px; bottom: 7px; }
 
 /* 全面の写真で始まるページ: 写真をヘッダーのガラスの後ろまで敷き、屈折して見えるようにする */
 .jh-under-nav { margin-top: calc(-1 * var(--jh-nav-h)); }
