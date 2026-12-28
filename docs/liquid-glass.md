@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | panel | ページに置くカード | `background: var(--jh-panel); box-shadow: var(--jh-panel-rim);` |
 | float | 内容の上に浮くもの (メニュー、ダイアログ、ツールバー) | `background: var(--jh-float); backdrop-filter: var(--jh-frost); box-shadow: var(--jh-float-rim);` |
-| control | ボタン、ナビ、タブ、スイッチ | `data-glass` 属性 (WebGL) |
+| control | ボタン、ボタングループ (ヘッダー)、タブ、スイッチ | `data-glass` 属性 (WebGL) |
 
 入力欄は `background: var(--jh-field)`。背後の光は `base.html` の `.jh-ambient` が描き、色は配色ごとの `--jh-accent-rgb` / `--jh-glow-b` / `--jh-glow-c` で決まります。
 
@@ -19,6 +19,8 @@
 
 - ボタン: `.jh-btn` などのクラスを付けるだけ。`static/js/liquid-glass.js` が `data-glass="button"` を付けます
 - タブ: 親に `data-glass="segmented"`、選択中の項目に `aria-current="page"`
+- ボタングループ: 関係のあるボタン 2〜5 個を `<div class="jh-glass-group" data-glass="button" data-glass-peak="1.03">` で囲み、中のボタンやリンクに `.jh-glass-item` を付けます。中のボタンに `data-glass` は付けません。役割の違うものは別のグループに分けます
+- 指すと言葉が出るアイコン: `.jh-glass-item` の中に `<span class="jh-glass-icon">アイコン</span><span class="jh-glass-word"><span>言葉</span></span>`。ヘッダー以外でも使えますが、のびる分の余白を横に残してください
 - スイッチ: `<button role="switch" aria-checked="…" data-glass="switch">`
 - あとから追加した要素: `window.jhGlass.scan(追加した要素の親)`
 - 色: `--gc-tint` (ガラスの色)、`--gc-tint-amount` (濃さ)、`--gc-blur`、`--gc-ink` (文字)
